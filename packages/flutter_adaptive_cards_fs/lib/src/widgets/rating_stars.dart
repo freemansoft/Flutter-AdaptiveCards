@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/reference_resolver.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Resolves the star [Color] for a Rating / Input.Rating `color` token.
 Color resolveRatingStarColor(ReferenceResolver resolver, String color) {

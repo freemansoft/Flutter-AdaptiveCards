@@ -2,7 +2,9 @@
 
 ## [0.18.0]
 
-- no changes yet
+- Require Dart SDK 3.14 and Flutter 3.50.3.
+- Migrate to `package:material_ui`.
+- Upgrade `file_picker` to 13.6.3; open template and data files with `FilePicker.pickFile`.
 
 ## [0.17.0]
 

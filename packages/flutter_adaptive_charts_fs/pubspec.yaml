@@ -5,7 +5,7 @@ homepage: https://github.com/freemansoft/Flutter-AdaptiveCards
 repository: https://github.com/freemansoft/Flutter-AdaptiveCards
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 resolution: workspace
 
 dependencies:
@@ -21,6 +21,7 @@ dependencies:
   ## Localization
   intl: ^0.20.2
 
+  material_ui: ^1.13.0
   uuid: ^4.5.1
 
 dev_dependencies:

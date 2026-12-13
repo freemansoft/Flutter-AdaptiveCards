@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/action/action_type_registry.dart';
 import 'package:flutter_adaptive_cards_fs/src/action/default_actions.dart';
 import 'package:flutter_adaptive_cards_fs/src/cards/actions/http.dart';
@@ -7,6 +6,7 @@ import 'package:flutter_adaptive_cards_fs/src/cards/elements/text_block.dart';
 import 'package:flutter_adaptive_cards_fs/src/cards/elements/unknown.dart';
 import 'package:flutter_adaptive_cards_fs/src/registry.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('Basic types return', (tester) async {

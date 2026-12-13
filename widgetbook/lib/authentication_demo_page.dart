@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Widgetbook page for root-card `authentication` with SnackBar feedback on the
 /// sign-in handoff.

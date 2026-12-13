@@ -336,6 +336,12 @@ sequenceDiagram
     deactivate flutter-app
 ```
 
+## Material comes from `package:material_ui`
+
+From 0.18.0 the packages build on Flutter 3.50 and import Material from `package:material_ui` (and Cupertino from `package:cupertino_ui`), not from the deprecated `package:flutter/material.dart`. Card widgets look up the `material_ui` `Theme`, `Material`, and `MaterialLocalizations` ancestors, so render cards under a `MaterialApp` from `package:material_ui`.
+
+A host app that has migrated but still depends on packages built on SDK Material can wrap those subtrees in `MaterialUiCompatibilityBridge`, which maps the `material_ui` theme onto the legacy one. The bridge maps in that direction only. It does not give card widgets a `material_ui` theme under an SDK `MaterialApp`.
+
 ## Adaptive Card Color handling has changed
 
 It used to be there were 3 background styles and 5 foreground styles plus light/dark. Then Microsoft defined 5 background styles that align with the 5 foregound styles. This library makes the assumption that the 'default' foreground color for a style should align with the background color for that style. This means we can map the Flutter `container` styles and `onContainer` styles to the Adaptive Card styles. So if you pick a container style then you will automatically get the right foreground color for that style if you don't specify anything.

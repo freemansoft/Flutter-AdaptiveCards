@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:flutter_adaptive_cards_test_support/flutter_adaptive_cards_test_support.dart';
 import 'package:flutter_adaptive_charts_fs/flutter_adaptive_charts_fs.dart';
+import 'package:material_ui/material_ui.dart';
 
 export 'package:flutter_adaptive_cards_test_support/flutter_adaptive_cards_test_support.dart';
 

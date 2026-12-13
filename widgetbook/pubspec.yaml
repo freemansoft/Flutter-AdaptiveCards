@@ -19,7 +19,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 0.18.0
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 resolution: workspace
 
 # Dependencies specify other packages that your package needs in order to work.
@@ -29,7 +29,7 @@ resolution: workspace
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
-  accessibility_tools: ^2.0.0
+  accessibility_tools: ^2.8.0
 
 
   flutter:
@@ -39,13 +39,11 @@ dependencies:
     path: ../packages/flutter_adaptive_cards_fs
   flutter_adaptive_charts_fs:
     path: ../packages/flutter_adaptive_charts_fs
-  flutter_localizations:
-    sdk: flutter
-
-  format: ^1.5.2
+  format: ^4.1.0
+  material_ui: ^1.13.0
   url_launcher: ^6.3.1
 
-  widgetbook: ^3.22.0
+  widgetbook: ^3.25.0
   widgetbook_annotation: ^3.11.0
 
 dev_dependencies:

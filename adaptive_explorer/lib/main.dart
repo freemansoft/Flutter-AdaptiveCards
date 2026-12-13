@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'package:adaptive_explorer/src/file_watcher_service.dart';
 import 'package:adaptive_explorer/src/template_manager.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:json_editor_flutter/json_editor_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const AdaptiveExplorerApp());
@@ -119,12 +119,12 @@ class _HomePageState extends State<HomePage>
 
   Future<void> _openTemplate() async {
     try {
-      final result = await FilePicker.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
-      if (result != null && result.files.single.path != null) {
-        final path = result.files.single.path!;
+      final path = file?.path;
+      if (path != null) {
         await _templateManager.loadTemplate(path);
         _fileWatcherService.watchTemplateFile(path);
         await _reload();
@@ -138,12 +138,12 @@ class _HomePageState extends State<HomePage>
 
   Future<void> _openData() async {
     try {
-      final result = await FilePicker.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
-      if (result != null && result.files.single.path != null) {
-        final path = result.files.single.path!;
+      final path = file?.path;
+      if (path != null) {
         await _templateManager.loadData(path);
         _fileWatcherService.watchDataFile(path);
         await _reload();

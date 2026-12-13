@@ -1,11 +1,11 @@
 import 'dart:developer' as developer;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_adaptive_cards_fs/src/reference_resolver.dart';
 import 'package:flutter_adaptive_cards_fs/src/responsive/area_grid_model.dart';
 import 'package:flutter_adaptive_cards_fs/src/responsive/area_grid_solver.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/block_height.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Placement + stretch flag for one placed grid child (1-based indices).
 class const AreaGridPlacement({

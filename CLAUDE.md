@@ -38,9 +38,9 @@ Full contract (live regions, heading levels, `tester.ensureSemantics()` testing,
 
 Three kinds of text, only one of which is ours: **card content** (author-owned — render verbatim, never translate), **formatted values** (dates/numbers — format locale-correctly via `intl`), and **library chrome** (~10 strings we own).
 
-- **Packages ship no `.arb` files** and must not depend on `flutter_localizations`. An `intl` dependency is for formatting only — not evidence that strings are localized.
+- **Packages ship no `.arb` files** and must not depend on `flutter_localizations` directly. It arrives transitively through `material_ui`; that does not localize anything. An `intl` dependency is for formatting only — not evidence that strings are localized.
 - **Do not add a new hardcoded user-visible string** to a package under `packages/` — including a `semanticsLabel:`, which a screen reader speaks. Library chrome is host-overridable via an injected `AdaptiveStrings` object (agreed design; **not yet implemented**).
-- **Sample apps are different.** `widgetbook/` and the examples are ordinary Flutter apps — use `flutter_localizations` + `.arb` there, per **`flutter-setup-localization`**.
+- **Sample apps are different.** `widgetbook/` and the examples are ordinary Flutter apps — use gen-l10n + `.arb` there, per **`flutter-setup-localization`**. From Flutter 3.50 the framework delegates come from `package:material_ui` (`GlobalMaterialLocalizations.delegates`), not `flutter_localizations`.
 
 Rationale, existing debt, and review checklist: **`adaptive-cards-localization`** skill.
 

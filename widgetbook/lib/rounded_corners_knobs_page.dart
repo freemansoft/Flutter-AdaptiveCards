@@ -2,10 +2,9 @@
 // the Teams `roundedCorners` property across Container, ColumnSet, Column,
 // Table, and Image.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
-
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
 /// Widgetbook page demonstrating the Teams `roundedCorners` property on

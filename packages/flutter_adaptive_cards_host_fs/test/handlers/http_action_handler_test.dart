@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:flutter_adaptive_cards_host_fs/flutter_adaptive_cards_host_fs.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _httpCard = <String, dynamic>{
   'type': 'AdaptiveCard',

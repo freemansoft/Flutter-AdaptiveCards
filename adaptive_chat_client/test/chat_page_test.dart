@@ -5,12 +5,12 @@ import 'package:adaptive_chat_client/l10n/generated/app_localizations.dart';
 import 'package:adaptive_chat_client/src/chat_backend_client.dart';
 import 'package:adaptive_chat_client/src/chat_page.dart';
 import 'package:adaptive_chat_client/src/conversation_controller.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:flutter_adaptive_charts_fs/flutter_adaptive_charts_widgets_fs.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Card whose only TextBlock says [text], so tests can find it on screen.
 Map<String, dynamic> _cardSaying(String text) => {

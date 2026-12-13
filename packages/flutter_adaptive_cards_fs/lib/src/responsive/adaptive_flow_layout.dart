@@ -1,7 +1,7 @@
 import 'dart:developer' as developer;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/reference_resolver.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tracks `itemFit: "Fill"` warnings so each layout config logs at most once.
 final Set<String> _loggedFillWarnings = <String>{};

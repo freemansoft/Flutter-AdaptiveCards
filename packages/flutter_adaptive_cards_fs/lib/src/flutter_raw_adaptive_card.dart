@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_adaptive_cards_fs/src/action/action_type_registry.dart';
 import 'package:flutter_adaptive_cards_fs/src/adaptive_cards_canvas.dart';
 import 'package:flutter_adaptive_cards_fs/src/cards/inputs/choice_filter.dart';
@@ -22,6 +21,7 @@ import 'package:flutter_adaptive_cards_fs/src/security/adaptive_uri_policy.dart'
 import 'package:flutter_adaptive_cards_fs/src/security/inherited_security_policy.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Low-level card renderer when you already have parsed JSON.
 ///
@@ -596,22 +596,20 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
               onPressed: () {
                 const JsonEncoder encoder = JsonEncoder.withIndent('  ');
                 final String prettyprint = encoder.convert(widget.map);
-                unawaited(
-                  showDialog<void>(
-                    context: context,
-                    builder: (context) {
-                      return AlertDialog(
-                        title: const Text(
-                          'JSON (only added in debug mode, you can also turn '
-                          'it off manually by passing showDebugJson = false)',
-                        ),
-                        content: SingleChildScrollView(
-                          child: SelectableText(prettyprint),
-                        ),
-                        contentPadding: const EdgeInsets.all(8),
-                      );
-                    },
-                  ),
+                showDialog<void>(
+                  context: context,
+                  builder: (context) {
+                    return AlertDialog(
+                      title: const Text(
+                        'JSON (only added in debug mode, you can also turn '
+                        'it off manually by passing showDebugJson = false)',
+                      ),
+                      content: SingleChildScrollView(
+                        child: SelectableText(prettyprint),
+                      ),
+                      contentPadding: const EdgeInsets.all(8),
+                    );
+                  },
                 );
               },
               child: const Text('Debug show the JSON'),

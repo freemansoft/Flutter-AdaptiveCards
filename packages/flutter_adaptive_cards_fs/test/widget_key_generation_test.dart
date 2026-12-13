@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('Widget Key Generation Tests', () {

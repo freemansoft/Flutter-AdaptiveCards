@@ -64,10 +64,10 @@ implementation. The pattern for all non-input elements:
 (or `lib/src/cards/containers/`, `lib/src/cards/inputs/` as appropriate)
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/adaptive_mixins.dart';
 import 'package:flutter_adaptive_cards_fs/src/additional.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Implements the MyElement Adaptive Card element type.
 class AdaptiveMyElement({

@@ -3,7 +3,7 @@
 // These are used as `type` in @widgetbook.UseCase to group use cases
 // =============================================================================
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Stub for 'Samples' route
 class const Examples({super.key}) extends StatelessWidget {

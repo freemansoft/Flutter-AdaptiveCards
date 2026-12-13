@@ -5,13 +5,14 @@ homepage: https://github.com/freemansoft/Flutter-AdaptiveCards
 repository: https://github.com/freemansoft/Flutter-AdaptiveCards
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 resolution: workspace
 
 dependencies:
   flutter:
     sdk: flutter
   intl: ^0.20.2
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:

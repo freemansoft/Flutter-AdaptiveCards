@@ -5,7 +5,7 @@ import 'package:adaptive_chat_client/src/chat_backend_client.dart';
 import 'package:adaptive_chat_client/src/chat_host_config.dart';
 import 'package:adaptive_chat_client/src/chat_page.dart';
 import 'package:adaptive_chat_client/src/conversation_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const AdaptiveChatApp());
 

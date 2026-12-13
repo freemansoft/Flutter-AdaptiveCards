@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Material [IconData] pair for Fluent **Filled** and **Regular** styles.
 class const FluentIconEntry({

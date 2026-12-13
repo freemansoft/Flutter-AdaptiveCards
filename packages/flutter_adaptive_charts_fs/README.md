@@ -156,9 +156,9 @@ The charts package supports theme-aware color resolution via `HostConfig`. You c
 ### Example: Injecting a Custom Palette
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:flutter_adaptive_charts_fs/flutter_adaptive_charts_fs.dart';
+import 'package:material_ui/material_ui.dart';
 
 final myConfig = HostConfig(
   chartColors: ChartColorsConfig(

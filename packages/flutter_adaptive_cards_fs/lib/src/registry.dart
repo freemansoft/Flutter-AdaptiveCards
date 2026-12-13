@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/cards/actions/execute.dart';
 import 'package:flutter_adaptive_cards_fs/src/cards/actions/http.dart';
 import 'package:flutter_adaptive_cards_fs/src/cards/actions/insert_image.dart';
@@ -40,6 +39,7 @@ import 'package:flutter_adaptive_cards_fs/src/cards/inputs/time.dart';
 import 'package:flutter_adaptive_cards_fs/src/cards/inputs/toggle.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/element_overlay_extension.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/overlay_capability_registry.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Custom element builder registered under an Adaptive Cards `type` string.
 typedef ElementCreator = Widget Function(Map<String, dynamic> map);

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/flutter_raw_adaptive_card.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// GenericActions are injectible action handlers that
 /// the default handlers forward to the RawAdaptiveCardState

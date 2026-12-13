@@ -3,11 +3,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
-
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
 /// Default knob values extracted from the first chart in a sample card.

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/flutter_raw_adaptive_card.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/host_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/security/adaptive_fetch_policy.dart';
@@ -10,6 +9,7 @@ import 'package:flutter_adaptive_cards_fs/src/security/adaptive_uri_policy.dart'
 import 'package:flutter_adaptive_cards_fs/src/security/adaptive_uri_validation.dart';
 import 'package:flutter_adaptive_cards_fs/src/security/inherited_security_policy.dart';
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Fetches remote content for `Action.OpenUrlDialog`.

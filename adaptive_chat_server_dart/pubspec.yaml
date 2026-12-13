@@ -4,7 +4,7 @@ publish_to: none
 version: 0.18.0
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 
 # Deliberately NOT `resolution: workspace` / a member of the root workspace:
 # this package has no Flutter dependency, and pub workspaces resolve as one
