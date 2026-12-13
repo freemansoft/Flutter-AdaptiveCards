@@ -31,10 +31,10 @@ This application contains two panes: a viewer and an editor for adaptive card JS
   - The screen is blank if no template file is selected
 - The application will display the template json as a rendered adaptive card whenever the user opens a template file and will refresh the display of the rendered card if the contents of the template or optional data file are touched or modified outside of this program
 - Has a main view that is a tab view that lets you view the template json, the data json, and the merged json. This editor functionality sits next to the preview pane. The preview pane is above the editor pain when in portrait mode and to the left when in landscape mode.
-  - The template json tab will display the template json in a json editor using json_editor_flutter
-  - The data json tab will display the data json as a json editor using json_editor_flutter
+  - The template json tab will display the template json in a json editor using json_studio
+  - The data json tab will display the data json as a json editor using json_studio
   - The template and data editors have save functionality
-  - The merged json tab will display the merged json as a json editor using json_editor_flutter
+  - The merged json tab will display the merged json as a json editor using json_studio
 - The divider bar between the preview pane and the editor view can be be moved to change the relative width
 
 ## Supported platforms

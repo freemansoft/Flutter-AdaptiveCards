@@ -37,7 +37,7 @@ dependencies:
     path: ../packages/flutter_adaptive_cards_fs
   flutter_adaptive_template_fs:
     path: ../packages/flutter_adaptive_template_fs
-  json_editor_flutter: ^1.4.2
+  json_studio: ^0.2.2
   material_ui: ^1.13.0
   watcher: ^1.2.1
 
