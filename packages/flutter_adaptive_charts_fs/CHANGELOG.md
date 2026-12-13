@@ -6,6 +6,7 @@
 - Import Material from `package:material_ui` instead of the deprecated `package:flutter/material.dart`. Host apps render cards under a `material_ui` `MaterialApp`.
 - Add `material_ui` ^1.13.0 as a dependency.
 - Regenerate macOS goldens for the Flutter 3.50.3 engine and fl_chart 1.3.2.
+- Replace the Linux `v1_6_donut` and `v1_6_pie` goldens with the CI-rendered images. They differed by 0.27% and 0.26%, at slice edges and separators only.
 
 ## [0.17.0]
 
