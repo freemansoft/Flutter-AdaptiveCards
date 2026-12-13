@@ -2,7 +2,9 @@
 
 ## [0.18.0]
 
-- no changes yet
+- Require Dart SDK 3.14 and Flutter 3.50.3.
+- Import Material from `package:material_ui` instead of the deprecated `package:flutter/material.dart`. Host apps render cards under a `material_ui` `MaterialApp`.
+- Add `material_ui` ^1.13.0 as a dependency.
 
 ## [0.17.0]
 

@@ -1,6 +1,5 @@
 // The patch tool sometimes drops the trailing newline; silence until stable.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/action/action_type_registry.dart';
 import 'package:flutter_adaptive_cards_fs/src/cards/adaptive_card_element.dart';
 import 'package:flutter_adaptive_cards_fs/src/flutter_raw_adaptive_card.dart';
@@ -14,6 +13,7 @@ import 'package:flutter_adaptive_cards_fs/src/riverpod/adaptive_card_document.da
 import 'package:flutter_adaptive_cards_fs/src/riverpod/adaptive_card_document_notifier.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/show_card_ui_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Host-supplied user id for root-card `refresh.userIds` auto-refresh gating.
 final currentUserIdProvider = Provider<String?>(

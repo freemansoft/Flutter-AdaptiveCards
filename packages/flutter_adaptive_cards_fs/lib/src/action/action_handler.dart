@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/models/action_invoke.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Host callback bundle for action and input events.
 ///

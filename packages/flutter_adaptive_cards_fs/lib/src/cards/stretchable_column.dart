@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/block_height.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Builds a vertical stack where children whose JSON requests
 /// `height: "stretch"` fill the available main-axis space — but only when the

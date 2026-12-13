@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Builds a [MaterialApp] + [AdaptiveCardsCanvas]
 /// from a JSON file under [samplesDirectory];

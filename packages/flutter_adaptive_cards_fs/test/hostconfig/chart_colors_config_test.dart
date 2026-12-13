@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/chart_colors_config.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('ChartColorsConfig.fromJson', () {

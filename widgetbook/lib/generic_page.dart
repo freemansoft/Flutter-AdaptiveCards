@@ -1,9 +1,8 @@
 import 'dart:developer' as developer;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:format/format.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
 /// A simplified page widget for Widgetbook that displays a single AdaptiveCard

@@ -28,9 +28,11 @@ library's own chrome is about ten strings. That ratio drives every decision belo
 
 ## Ground truth (read this before you believe any other doc)
 
-**There are no `.arb` files in this repository.** No `flutter_localizations`
+**There are no `.arb` files in the packages.** No direct `flutter_localizations`
 dependency, no `AppLocalizations`, no `l10n.yaml`, no gen-l10n. The packages ship
-hardcoded English chrome today.
+hardcoded English chrome today. Since the Flutter 3.50 `material_ui` migration,
+`flutter_localizations` reaches the packages transitively through `material_ui`;
+that adds no strings of ours and does not change this section.
 
 `intl` **is** a dependency of `flutter_adaptive_cards_fs`,
 `flutter_adaptive_charts_fs`, and `flutter_adaptive_template_fs` — but it is used
@@ -82,8 +84,8 @@ class const AdaptiveStrings({
 
 **Why this shape:**
 
-- **Zero new dependencies.** No `flutter_localizations`, no `.arb`, no gen-l10n in
-  the packages. The host's l10n stack stays on the host's side of the seam.
+- **Zero new dependencies.** No direct `flutter_localizations`, no `.arb`, no
+  gen-l10n in the packages. The host's l10n stack stays on the host's side of the seam.
 - **Language switching is free.** The host reads its own localizations inside
   `build()`; that is an inherited-widget dependency, so a locale change rebuilds
   and fresh strings arrive without the library knowing what a locale is.
@@ -112,14 +114,15 @@ non-English locale. Do not stand up gen-l10n in a package on your own initiative
    `semanticsLabel:` — a screen reader announcement is user-visible text. If you
    need one, route it through `AdaptiveStrings` (add the field), or push the text
    out to the host.
-3. **Do not add `flutter_localizations`, `.arb` files, or gen-l10n to any package
-   under `packages/`.** That is the deferred decision, not a free choice.
+3. **Do not add a direct `flutter_localizations` dependency, `.arb` files, or
+   gen-l10n to any package under `packages/`.** That is the deferred decision, not a free choice.
 4. **Format, don't concatenate.** Locale-correct output comes from `intl`
    (`DateFormat`, `NumberFormat`), not string interpolation. Never build a
    sentence by gluing fragments — word order is not universal.
 5. **Sample apps are different.** `widgetbook/` and the example apps are ordinary
-   Flutter apps: use `flutter_localizations` + `.arb` there freely, per
-   **`flutter-setup-localization`**.
+   Flutter apps: use gen-l10n + `.arb` there freely, per
+   **`flutter-setup-localization`**. On Flutter 3.50 the framework delegates
+   come from `package:material_ui` (`GlobalMaterialLocalizations.delegates`).
 
 ---
 
@@ -162,6 +165,6 @@ can differ from the Microsoft SDK. See **`adaptive-cards-spec-compliance`**.
 
 - [ ] No new hardcoded user-visible string in a package — **including `semanticsLabel:`**.
 - [ ] Card-authored text rendered verbatim; no invented defaults or placeholders.
-- [ ] No `flutter_localizations` / `.arb` / gen-l10n added to `packages/`.
+- [ ] No direct `flutter_localizations` / `.arb` / gen-l10n added to `packages/`.
 - [ ] User-visible sentences are formatted, not concatenated from fragments.
 - [ ] Date/number output goes through `intl` with the intended locale.

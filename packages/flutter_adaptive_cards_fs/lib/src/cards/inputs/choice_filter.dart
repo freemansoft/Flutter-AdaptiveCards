@@ -1,9 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_adaptive_cards_fs/src/models/choice.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Typeahead list inside the filtered `Input.ChoiceSet` bottom sheet.
 ///

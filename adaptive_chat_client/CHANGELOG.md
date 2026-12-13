@@ -2,7 +2,8 @@
 
 ## [0.18.0]
 
-- no changes yet
+- Require Dart SDK 3.14 and Flutter 3.50.3.
+- Migrate to `package:material_ui`; regenerated `AppLocalizations` uses `GlobalMaterialLocalizations.delegates` from `material_ui`.
 
 ## [0.17.0]
 

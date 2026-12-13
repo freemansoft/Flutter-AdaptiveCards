@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/security/adaptive_uri_policy.dart';
 import 'package:flutter_adaptive_cards_fs/src/security/adaptive_uri_validation.dart';
 import 'package:flutter_adaptive_cards_fs/src/widgets/adaptive_error_placeholder.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 1×1 transparent PNG used as the fallback provider for a denied image URL.
 final Uint8List _transparentPixelPng = base64Decode(

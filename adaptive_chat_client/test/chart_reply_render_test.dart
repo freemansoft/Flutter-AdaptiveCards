@@ -1,9 +1,9 @@
 import 'package:adaptive_chat_client/src/chat_card_registry.dart';
 import 'package:adaptive_chat_client/src/chat_host_config.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:flutter_adaptive_charts_fs/flutter_adaptive_charts_widgets_fs.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The shape `assistantCardBubble` sends for a card reply: a single styled
 /// Container, no ColumnSet. See `adaptive_chat_server_dart/lib/src/cards.dart`.

@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_extend_fs.dart';
 import 'package:flutter_adaptive_charts_fs/src/chart_element_overlay_extension.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/bar_chart.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/gauge_chart.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/line_chart.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/pie_donut_chart.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Signature for chart element builders registered with the card renderer;
 /// receives the element JSON map and returns the widget to render.

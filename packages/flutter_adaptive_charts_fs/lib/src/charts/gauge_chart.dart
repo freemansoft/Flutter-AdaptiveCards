@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_extend_fs.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_overlay_mixin.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/gauge_painter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Renders Adaptive Card `Chart.Gauge` elements using [CustomPainter].
 ///

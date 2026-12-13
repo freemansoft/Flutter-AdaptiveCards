@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'package:adaptive_explorer/src/file_watcher_service.dart';
 import 'package:adaptive_explorer/src/template_manager.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
-import 'package:json_editor_flutter/json_editor_flutter.dart';
+import 'package:json_studio/json_studio.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const AdaptiveExplorerApp());
@@ -119,12 +119,12 @@ class _HomePageState extends State<HomePage>
 
   Future<void> _openTemplate() async {
     try {
-      final result = await FilePicker.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
-      if (result != null && result.files.single.path != null) {
-        final path = result.files.single.path!;
+      final path = file?.path;
+      if (path != null) {
         await _templateManager.loadTemplate(path);
         _fileWatcherService.watchTemplateFile(path);
         await _reload();
@@ -138,12 +138,12 @@ class _HomePageState extends State<HomePage>
 
   Future<void> _openData() async {
     try {
-      final result = await FilePicker.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
-      if (result != null && result.files.single.path != null) {
-        final path = result.files.single.path!;
+      final path = file?.path;
+      if (path != null) {
         await _templateManager.loadData(path);
         _fileWatcherService.watchDataFile(path);
         await _reload();
@@ -410,18 +410,24 @@ class _HomePageState extends State<HomePage>
     if (data == null) {
       return Center(child: Text(emptyMessage));
     }
-    return JsonEditor(
-      key: ValueKey(jsonEncode(data)),
-      json: jsonEncode(data),
-      onChanged: (value) {
-        if (!readOnly && value is Map<String, dynamic>) {
-          onChanged?.call(value);
-        }
-      },
-      enableKeyEdit: !readOnly,
-      enableValueEdit: !readOnly,
-      enableMoreOptions: !readOnly,
-      editors: const [Editors.text, Editors.tree],
+    // json_studio 0.2.x builds on SDK Material; the bridge gives it a legacy
+    // Theme/Localizations ancestor mapped from the material_ui theme. Remove
+    // the bridge once json_studio migrates to package:material_ui.
+    // Temporary migration widget, deprecated by design.
+    // ignore: deprecated_member_use
+    return MaterialUiCompatibilityBridge(
+      child: JsonStudio(
+        key: ValueKey(jsonEncode(data)),
+        json: data,
+        mode: JsonStudioMode.text,
+        readOnly: readOnly,
+        enableMoreOptions: !readOnly,
+        onChanged: (value) {
+          if (!readOnly && value is Map<String, dynamic>) {
+            onChanged?.call(value);
+          }
+        },
+      ),
     );
   }
 }

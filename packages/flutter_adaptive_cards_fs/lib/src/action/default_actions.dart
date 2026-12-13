@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/action/action_handler.dart';
 import 'package:flutter_adaptive_cards_fs/src/action/generic_action.dart';
 import 'package:flutter_adaptive_cards_fs/src/action/open_url_dialog_executor.dart';
@@ -17,6 +16,7 @@ import 'package:flutter_adaptive_cards_fs/src/security/adaptive_uri_validation.d
 import 'package:flutter_adaptive_cards_fs/src/security/inherited_security_policy.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/associated_inputs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // Default action handlers with basic behavior
@@ -403,18 +403,16 @@ class const DefaultPopoverAction() extends GenericPopoverAction {
     final card = adaptiveMap['card'] as Map<String, dynamic>?;
     if (card == null) return;
 
-    unawaited(
-      showDialog<void>(
-        context: context,
-        builder: (context) => Dialog(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400, maxHeight: 600),
-            child: SingleChildScrollView(
-              child: AdaptivePopoverContainer(
-                child: RawAdaptiveCard.fromMap(
-                  map: card,
-                  hostConfigs: rawAdaptiveCardState.widget.hostConfigs,
-                ),
+    showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400, maxHeight: 600),
+          child: SingleChildScrollView(
+            child: AdaptivePopoverContainer(
+              child: RawAdaptiveCard.fromMap(
+                map: card,
+                hostConfigs: rawAdaptiveCardState.widget.hostConfigs,
               ),
             ),
           ),

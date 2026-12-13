@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/action/generic_action.dart';
 import 'package:flutter_adaptive_cards_fs/src/adaptive_mixins.dart';
 import 'package:flutter_adaptive_cards_fs/src/cards/actions/icon_button.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 export 'package:flutter_adaptive_cards_fs/src/cards/actions/popover_container.dart'
     show AdaptivePopoverContainer;

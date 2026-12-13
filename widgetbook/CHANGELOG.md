@@ -2,7 +2,10 @@
 
 ## [0.18.0]
 
-- no changes yet
+- Require Dart SDK 3.14 and Flutter 3.50.3.
+- Migrate to `package:material_ui`; localization delegates come from `GlobalMaterialLocalizations.delegates`. Drop the direct `flutter_localizations` dependency.
+- Wrap `AccessibilityTools` in `MaterialUiCompatibilityBridge` and keep SDK `ThemeData` for `MaterialThemeAddon`, because widgetbook 3.25.0 and accessibility_tools 2.8.0 still build on SDK Material.
+- Upgrade `format` to 4.1.0. widgetbook stays on 3.25.0 (latest stable) and accessibility_tools on 2.8.0, which 3.25.0 requires.
 
 ## [0.17.0]
 

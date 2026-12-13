@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
-
 import 'package:flutter_adaptive_cards_fs/src/adaptive_mixins.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_adaptive_cards_fs/src/widgets/adaptive_error_placeholder.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Element for an unknown type
 ///

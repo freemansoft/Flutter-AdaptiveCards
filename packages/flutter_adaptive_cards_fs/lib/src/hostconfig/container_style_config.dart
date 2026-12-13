@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/foreground_colors_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/theme_color_fallbacks.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// HostConfig container style entry (`containerStyles.<name>`) defining
 /// background and foreground colors for a container variant.

@@ -5,7 +5,7 @@ homepage: https://github.com/freemansoft/Flutter-AdaptiveCards
 repository: https://github.com/freemansoft/Flutter-AdaptiveCards
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 resolution: workspace
 
 dependencies:
@@ -13,6 +13,7 @@ dependencies:
   # Video player with controls - Android, IOS, MACOS, WEB https://pub.dev/packages/chewie
   # Could investigate video_player_media_kit - Android, IOS, LINUX, MACOS, Web, WINDOWS
   chewie: ^1.13.0
+  cupertino_ui: ^1.1.8
   flutter:
     sdk: flutter
 
@@ -25,6 +26,7 @@ dependencies:
   ## Localization
   intl: ^0.20.2
 
+  material_ui: ^1.13.0
   url_launcher: ^6.3.2
   video_player: ^2.10.0
 

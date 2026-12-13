@@ -3,11 +3,11 @@
 
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart'
     as adaptive_utils;
+import 'package:material_ui/material_ui.dart';
 
 /// Shared state for widgetbook overlay demo pages.
 ///

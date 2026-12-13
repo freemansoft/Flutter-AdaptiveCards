@@ -4,8 +4,8 @@ import 'package:adaptive_chat_client/l10n/generated/app_localizations.dart';
 import 'package:adaptive_chat_client/src/chat_card_registry.dart';
 import 'package:adaptive_chat_client/src/compose_card.dart';
 import 'package:adaptive_chat_client/src/conversation_controller.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The chat screen: a scrolling log of server bubbles plus a compose card.
 class const ChatPage({

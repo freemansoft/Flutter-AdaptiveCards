@@ -19,7 +19,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 0.18.0
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 resolution: workspace
 
 # Dependencies specify other packages that your package needs in order to work.
@@ -30,14 +30,15 @@ resolution: workspace
 # versions available, run `flutter pub outdated`.
 dependencies:
 
-  file_picker: ^11.0.2
+  file_picker: ^13.6.3
   flutter:
     sdk: flutter
   flutter_adaptive_cards_fs:
     path: ../packages/flutter_adaptive_cards_fs
   flutter_adaptive_template_fs:
     path: ../packages/flutter_adaptive_template_fs
-  json_editor_flutter: ^1.4.2
+  json_studio: ^0.2.2
+  material_ui: ^1.13.0
   watcher: ^1.2.1
 
 dev_dependencies:

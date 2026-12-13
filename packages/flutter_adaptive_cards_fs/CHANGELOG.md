@@ -7,7 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.18.0]
 
-- no changes yet
+- Require Dart SDK 3.14 and Flutter 3.50.3.
+- Import Material from `package:material_ui` instead of the deprecated `package:flutter/material.dart`. Host apps render cards under a `material_ui` `MaterialApp`. See the README section on `package:material_ui`.
+- Import Cupertino from `package:cupertino_ui`.
+- Dialogs opened through `showDialog` (`Action.Popover`, `Action.OpenUrlDialog`, the debug JSON dialog) use the `material_ui` Material 3 scrim as the modal barrier color, which is lighter than the previous `Colors.black54`. Hosts can set `DialogTheme.barrierColor` to restore the old color.
+- Regenerate macOS goldens for the Flutter 3.50.3 engine. All 41 cards goldens differed on unmodified sources under 3.50.3, by 0.5% or less except the popover barrier.
+- Replace the Linux `v1_6_popover_base` golden with the CI-rendered image. It was the only Linux cards golden that failed under 3.50.3, from the same dialog scrim change.
+- Add `material_ui` ^1.13.0 and `cupertino_ui` ^1.1.8 as dependencies.
+- `MemoryAdaptiveCardContentProvider` returns `Future.syncValue` (`future_sync_value` lint).
 
 ## [0.17.0]
 

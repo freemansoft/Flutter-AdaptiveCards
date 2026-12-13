@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:flutter_adaptive_cards_host_fs/src/adapters/plain_json_invoke_adapter.dart';
 import 'package:flutter_adaptive_cards_host_fs/src/adapters/plain_json_invoke_response_parser.dart';
@@ -10,6 +9,7 @@ import 'package:flutter_adaptive_cards_host_fs/src/client/http_action_executor.d
 import 'package:flutter_adaptive_cards_host_fs/src/models/invoke_request.dart';
 import 'package:flutter_adaptive_cards_host_fs/src/models/invoke_response.dart';
 import 'package:flutter_adaptive_cards_host_fs/src/security/bounded_json.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Wires [InheritedAdaptiveCardHandlers] to a backend invoke round-trip.
 ///

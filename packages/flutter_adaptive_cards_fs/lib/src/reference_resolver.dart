@@ -1,6 +1,5 @@
 import 'dart:developer' as developer;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/actions_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/adaptive_card_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/badge_styles_config.dart';
@@ -29,6 +28,7 @@ import 'package:flutter_adaptive_cards_fs/src/hostconfig/theme_color_fallbacks.d
 import 'package:flutter_adaptive_cards_fs/src/models/resolved_text_appearance.dart';
 import 'package:flutter_adaptive_cards_fs/src/responsive/width_bucket.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// HostConfig and container-style resolution facade.
 ///

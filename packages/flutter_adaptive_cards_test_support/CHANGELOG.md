@@ -4,7 +4,9 @@ All notable changes to this **unpublished** workspace test package are documente
 
 ## [0.18.0]
 
-- no changes yet
+- Require Dart SDK 3.14 and Flutter 3.50.3.
+- Test harness `MaterialApp` comes from `package:material_ui`.
+- Upgrade `package_config` to 3.0.0.
 
 ## [0.17.0]
 

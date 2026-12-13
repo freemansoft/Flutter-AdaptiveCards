@@ -1,6 +1,8 @@
 # Migration to `material_ui` and `cupertino_ui` — design note
 
-Status: deferred. Written 2026-09-13 while the repo sat on Flutter 3.47.4 / Dart 3.13.3. This note records what was learned about the migration so the task plan can be written when the work is scheduled; it is not the plan.
+Status: executed 2026-12-13 with the Flutter 3.50.3 / Dart 3.14.3 upgrade, for the 0.18.0 release. 3.50 deprecates `package:flutter/material.dart` (gate 1) and 0.17.0 is published (gate 4). The rule amendment in gate 5 landed in the same change. Gate 2 was partly met: chewie 1.18.1 and flutter_riverpod 3.5.0 import `material_ui`; widgetbook 3.25.0 and accessibility_tools 2.8.0 do not, so the widgetbook sample keeps SDK `ThemeData` for `MaterialThemeAddon` and wraps `AccessibilityTools` in `MaterialUiCompatibilityBridge`. `dart fix --code=migrate_design_widgets` converted every tree with no hand edits beyond the pubspec additions (gate 7).
+
+Original status: deferred. Written 2026-09-13 while the repo sat on Flutter 3.47.4 / Dart 3.13.3. This note records what was learned about the migration so the task plan can be written when the work is scheduled; it is not the plan.
 
 ## Why this exists
 

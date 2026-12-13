@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/charts_layout_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/choice_set_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/error_message_config.dart';
@@ -12,6 +11,7 @@ import 'package:flutter_adaptive_cards_fs/src/hostconfig/label_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/progress_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/spacings_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/text_input_config.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Built-in HostConfig defaults used when JSON omits a section or property.
 ///

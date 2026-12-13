@@ -1,7 +1,7 @@
 import 'package:adaptive_chat_client/src/chat_host_config.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 Map<String, dynamic> _assistantCardBubble(List<Map<String, dynamic>> body) => {
   'type': 'AdaptiveCard',

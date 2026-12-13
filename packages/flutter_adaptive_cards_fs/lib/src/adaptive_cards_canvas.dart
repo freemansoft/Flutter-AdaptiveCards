@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_adaptive_cards_fs/src/action/action_handler.dart';
 import 'package:flutter_adaptive_cards_fs/src/action/action_type_registry.dart';
@@ -13,6 +12,7 @@ import 'package:flutter_adaptive_cards_fs/src/security/adaptive_fetch_policy.dar
 import 'package:flutter_adaptive_cards_fs/src/security/adaptive_uri_policy.dart';
 import 'package:flutter_adaptive_cards_fs/src/security/adaptive_uri_validation.dart';
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 
 /// Async source of root card JSON for [AdaptiveCardsCanvas].
 ///
@@ -36,7 +36,7 @@ class MemoryAdaptiveCardContentProvider({
 
   @override
   Future<Map<String, dynamic>> loadAdaptiveCardContent() {
-    return Future.value(content);
+    return Future.syncValue(content);
   }
 }
 

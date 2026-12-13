@@ -3,7 +3,7 @@ description: Shared widget and golden test helpers for flutter_adaptive_cards_fs
 publish_to: none
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 resolution: workspace
 
 dependencies:
@@ -13,7 +13,8 @@ dependencies:
     path: ../flutter_adaptive_cards_fs
   flutter_test:
     sdk: flutter
-  package_config: ^2.2.0
+  material_ui: ^1.13.0
+  package_config: ^3.0.0
 
 dev_dependencies:
   very_good_analysis: ^11.0.0

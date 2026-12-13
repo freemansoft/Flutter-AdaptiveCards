@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/reference_resolver.dart';
 import 'package:flutter_adaptive_cards_fs/src/responsive/adaptive_area_grid.dart';
 import 'package:flutter_adaptive_cards_fs/src/responsive/adaptive_flow_layout.dart';
 import 'package:flutter_adaptive_cards_fs/src/responsive/area_grid_model.dart';
 import 'package:flutter_adaptive_cards_fs/src/responsive/layout_selection.dart';
 import 'package:flutter_adaptive_cards_fs/src/responsive/width_bucket.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Lays out a container's [children] for the current width [bucket].
 ///

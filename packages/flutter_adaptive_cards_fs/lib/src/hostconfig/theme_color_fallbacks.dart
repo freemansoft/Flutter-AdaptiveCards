@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/badge_styles_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/chart_colors_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/container_style_config.dart';
@@ -7,6 +6,7 @@ import 'package:flutter_adaptive_cards_fs/src/hostconfig/font_color_config.dart'
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/foreground_colors_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/progress_config.dart';
 import 'package:flutter_adaptive_cards_fs/src/hostconfig/separator_config.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// HostConfig color defaults derived from `ThemeData.colorScheme`.
 ///

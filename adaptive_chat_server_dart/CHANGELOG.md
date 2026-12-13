@@ -2,6 +2,7 @@
 
 ## [0.18.0]
 
+- Require Dart SDK 3.14 (Flutter 3.50.3 toolchain); CI `setup-dart` pinned to 3.14.3.
 - `shape_ab.dart` records Ollama's per-call `prompt_eval_*`, `eval_*` and
   `load_duration` fields as `timings`, so a latency comparison can separate
   prompt processing from token generation.
