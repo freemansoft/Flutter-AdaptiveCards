@@ -381,4 +381,4 @@ If the element reads runtime state via `resolvedElementProvider` (visibility, in
    fvm flutter test
    ```
 
-5. **Optional Widgetbook demo:** add JSON under `widgetbook/lib/samples/`, register **new directories** in [`widgetbook/pubspec.yaml`](../../../widgetbook/pubspec.yaml) (`flutter: assets:`), add a `@widgetbook.UseCase`, and run `fvm dart run build_runner build` in `widgetbook/`. See [`widgetbook/README.md`](../../../widgetbook/README.md).
+5. **Optional Widgetbook demo:** add JSON under `widgetbook/lib/samples/`, register **new directories** in [`widgetbook/pubspec.yaml`](../../../widgetbook/pubspec.yaml) (`flutter: assets:`), add a `_Story` to the element's `widgetbook/lib/stories/**/*.stories.dart` file, and run `fvm dart run build_runner build` in `widgetbook/`. See [`widgetbook/README.md`](../../../widgetbook/README.md).

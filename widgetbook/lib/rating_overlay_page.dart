@@ -4,15 +4,19 @@ import 'dart:async';
 
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_workspace/overlay_demo_scaffold.dart';
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
 const _ratingId = 'stars';
 
-final ratingOverlayPageKey = GlobalKey<State<RatingOverlayPage>>();
+/// Widgetbook page that applies the [value] arg to the display Rating via
+/// [RawAdaptiveCardState.applyUpdates].
+class const RatingOverlayPage({
+  super.key,
 
-class const RatingOverlayPage({super.key}) extends StatefulWidget {
+  /// Rating value applied to the `stars` element (a story arg).
+  final double value = 2,
+}) extends StatefulWidget {
   @override
   State<RatingOverlayPage> createState() => _RatingOverlayPageState();
 }
@@ -77,15 +81,7 @@ class _RatingOverlayPageState extends State<RatingOverlayPage>
 
   @override
   Widget build(BuildContext context) {
-    final value = context.knobs.double.slider(
-      label: 'Rating value',
-      initialValue: 2,
-      min: 0,
-      max: 5,
-      divisions: 10,
-    );
-
-    _syncValueKnob(value);
+    _syncValueKnob(widget.value);
 
     return buildOverlayCard(registry: widgetbookCardTypeRegistry);
   }

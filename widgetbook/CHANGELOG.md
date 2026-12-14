@@ -4,9 +4,14 @@
 
 - Require Dart SDK 3.14 and Flutter 3.50.3.
 - Migrate to `package:material_ui`; localization delegates come from `GlobalMaterialLocalizations.delegates`. Drop the direct `flutter_localizations` dependency.
-- Wrap `AccessibilityTools` in `MaterialUiCompatibilityBridge` and keep SDK `ThemeData` for `MaterialThemeAddon`, because widgetbook 3.25.0 and accessibility_tools 2.8.0 still build on SDK Material.
-- Upgrade `format` to 4.1.0. widgetbook stays on 3.25.0 (latest stable) and accessibility_tools on 2.8.0, which 3.25.0 requires.
+- Upgrade `format` to 4.1.0.
 - Point sample card images at `raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/`. The previous `adaptivecards.io/content/*` and `cdn.adaptivecards.io/assets/*` URLs return 404.
+- Migrate to widgetbook 4.0.0-beta.16 and accessibility_tools 3.0.0. Both import `material_ui`, so `MaterialThemeAddon` takes `material_ui` `ThemeData` and `AccessibilityTools` no longer needs `MaterialUiCompatibilityBridge`. `widgetbook_annotation` and `widgetbook_generator` are dropped; the generator ships inside `widgetbook` 4.
+- Replace the 138 `@UseCase` functions in `adaptive_cards_use_cases.dart` and the `widget_types.dart` stubs with 60 components in `lib/stories/**/*.stories.dart` (`Meta` / `ComponentMeta` / `_Story`). Generated output moves from `main.directories.g.dart` to a `*.stories.g.dart` part per file plus `components.g.dart`. Element groups that mix `GenericPage` samples with a demo page become folders (for example `[Components]/TextBlock` holds **Samples** and **Text overlay**). `[Components]/Actions` and `[Components]/Charts` instead have one component per action or chart type (`Action.OpenUrl` → `Example 1`, `Charts` → `Donut`); the **Chart knobs** grouping is gone, and the chart stories share arg builders from `chart_story_args.dart`. Each chart type shows only the args it reads (axis titles and `showBarValues` on bars, gauge fields on `Chart.Gauge`); the rest are pinned with `Arg.fixed(null)`, which hides them.
+- Convert the `context.knobs` calls on the knob and overlay pages to constructor parameters that widgetbook 4 exposes as args, and drop the page `GlobalKey`s; their stories keep page `State` across arg edits with `_Defaults(setup: keepStateAcrossArgChanges)`. Chart knob args are nullable overrides (`null` keeps the sample's value) because widgetbook 4 args cannot take initial values from JSON loaded at runtime. Arg labels are now the parameter names.
+- Add `build.yaml`, which disables widgetbook's telemetry builder (it posts hashed git email, first-commit SHA, and remote owner URL on each non-CI `build_runner` run).
+- Replace the placeholder widget test with `test/catalog_test.dart` (story count, unique component paths, every local sample path exists). The run-widgetbook driver captures the root render-view layer, since widgetbook 4 keeps its app widget internal, and accepts a `WIDGETBOOK_ROUTE` to open a story.
+- Add the `com.apple.security.network.client` entitlement to the macOS `DebugProfile` and `Release` entitlements. Without it the sandbox refused outbound connections (`SocketException: Operation not permitted`), so every network-loaded story failed on macOS. The entitlement was absent since the sample moved out of the example app in January 2026.
 
 ## [0.17.0]
 

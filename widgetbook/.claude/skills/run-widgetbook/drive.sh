@@ -25,11 +25,12 @@ echo "[drive] app dir : $APP_DIR"
 echo "[drive] out png : $OUT"
 echo "[drive] run log : $LOG"
 
-# Widgetbook is code-generated: main.dart imports main.directories.g.dart, which
-# indexes every @widgetbook.UseCase. Regenerate it so a fresh clone compiles.
-if [ ! -f lib/main.directories.g.dart ]; then
-  echo "[drive] generating widgetbook directories (build_runner)…"
-  fvm dart run build_runner build --delete-conflicting-outputs
+# Widgetbook is code-generated: main.dart imports components.g.dart, which
+# lists the component of every lib/**/*.stories.dart file. Regenerate it so a
+# fresh clone compiles.
+if [ ! -f lib/components.g.dart ]; then
+  echo "[drive] generating widgetbook components (build_runner)…"
+  fvm dart run build_runner build
 fi
 
 SCREENSHOT_OUT="$OUT" fvm flutter run -d macos \

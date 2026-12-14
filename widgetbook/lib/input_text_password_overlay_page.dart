@@ -3,16 +3,19 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_workspace/overlay_demo_scaffold.dart';
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
 const _passwordId = 'passwordField';
 
-final inputTextPasswordOverlayPageKey =
-    GlobalKey<State<InputTextPasswordOverlayPage>>();
+/// Widgetbook page that applies the [revealEnabled] arg via
+/// `RawAdaptiveCardState.setRevealPasswordEnabled`.
+class const InputTextPasswordOverlayPage({
+  super.key,
 
-class const InputTextPasswordOverlayPage({super.key}) extends StatefulWidget {
+  /// Whether the password field shows its reveal toggle (a story arg).
+  final bool revealEnabled = true,
+}) extends StatefulWidget {
   @override
   State<InputTextPasswordOverlayPage> createState() =>
       _InputTextPasswordOverlayPageState();
@@ -71,11 +74,7 @@ class _InputTextPasswordOverlayPageState
 
   @override
   Widget build(BuildContext context) {
-    final revealEnabled = context.knobs.boolean(
-      label: 'Enable password reveal toggle',
-      initialValue: true,
-    );
-    _syncKnob(revealEnabled);
+    _syncKnob(widget.revealEnabled);
     return buildOverlayCard(registry: widgetbookCardTypeRegistry);
   }
 }

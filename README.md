@@ -65,13 +65,14 @@ fvm flutter run
 
 Pick a desktop, web, or mobile device when prompted. On macOS, enable outgoing network connections in Runner signing if samples load remote images.
 
-### After adding or renaming use cases
+### After adding or renaming stories
 
-Use cases are declared in `widgetbook/lib/adaptive_cards_use_cases.dart`. Regenerate the Widgetbook directory tree, then restart the app:
+The widgetbook 4 catalog is declared in `widgetbook/lib/stories/**/*.stories.dart`, one component per file. Regenerate the stories, then restart the app:
 
 ```bash
 cd widgetbook
 fvm dart run build_runner build
+fvm flutter test
 fvm flutter run
 ```
 
@@ -79,7 +80,7 @@ fvm flutter run
 
 1. Place files under `widgetbook/lib/samples/` (mirror the existing folder layout).
 2. Register the folder in `widgetbook/pubspec.yaml` under `flutter: assets:` if you create a new directory.
-3. Add a `@widgetbook.UseCase` in `adaptive_cards_use_cases.dart` and run `build_runner` as above.
+3. Add a `_Story` to the matching `widgetbook/lib/stories/**/*.stories.dart` file and run `build_runner` as above.
 
 More detail: [widgetbook/README.md](widgetbook/README.md).
 

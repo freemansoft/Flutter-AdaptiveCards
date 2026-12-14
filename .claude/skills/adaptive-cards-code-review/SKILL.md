@@ -111,7 +111,7 @@ See **`adaptive-cards-backend-host`** skill for file paths and invoke round-trip
 ### `widgetbook` changes (sample app)
 
 - [ ] **Asset registration**: New folders under `widgetbook/lib/samples/` are listed in `widgetbook/pubspec.yaml` under `flutter: assets:` (required for `AdaptiveCardsCanvas.asset`).
-- [ ] **Use case / codegen**: `@widgetbook.UseCase` added or updated in `adaptive_cards_use_cases.dart`; `fvm dart run build_runner build` run when use cases change.
+- [ ] **Stories / codegen**: `_Story` added or updated in the matching `widgetbook/lib/stories/**/*.stories.dart` file; `fvm dart run build_runner build` run and the generated `*.stories.g.dart` / `components.g.dart` committed; `fvm flutter test` in `widgetbook/` passes (catalog test).
 - [ ] **Changelog**: `widgetbook/CHANGELOG.md` updated when the demo app changes.
 - [ ] **Docs**: Overlay knob pages → registry row in [`docs/widgetbook-overlay-demos.md`](../../../docs/widgetbook-overlay-demos.md); package behavior docs tag widgetbook as **Example (widgetbook sample)** per [`documentation-scope.md`](../../../docs/documentation-scope.md).
 

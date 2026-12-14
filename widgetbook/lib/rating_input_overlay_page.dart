@@ -4,15 +4,28 @@ import 'dart:async';
 
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_workspace/overlay_demo_scaffold.dart';
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
 const _ratingId = 'demoRating';
 
-final ratingInputOverlayPageKey = GlobalKey<State<RatingInputOverlayPage>>();
+/// Widgetbook page that applies its args to `Input.Rating` through
+/// [RawAdaptiveCardState] overlays (value, label, isRequired, error message).
+class const RatingInputOverlayPage({
+  super.key,
 
-class const RatingInputOverlayPage({super.key}) extends StatefulWidget {
+  /// Rating value applied to the input (a story arg).
+  final double value = 0,
+
+  /// Input label (a story arg).
+  final String label = 'How was your experience?',
+
+  /// Whether the input is marked required (a story arg).
+  final bool isRequired = false,
+
+  /// Whether the validation error is shown (a story arg).
+  final bool showError = false,
+}) extends StatefulWidget {
   @override
   State<RatingInputOverlayPage> createState() => _RatingInputOverlayPageState();
 }
@@ -148,31 +161,11 @@ class _RatingInputOverlayPageState extends State<RatingInputOverlayPage>
 
   @override
   Widget build(BuildContext context) {
-    final value = context.knobs.double.slider(
-      label: 'Rating value',
-      initialValue: 0,
-      min: 0,
-      max: 5,
-      divisions: 10,
-    );
-    final label = context.knobs.string(
-      label: 'Input label',
-      initialValue: 'How was your experience?',
-    );
-    final isRequired = context.knobs.boolean(
-      label: 'Required',
-      initialValue: false,
-    );
-    final showError = context.knobs.boolean(
-      label: 'Show validation error',
-      initialValue: false,
-    );
-
     _syncKnobs(
-      value: value,
-      label: label,
-      isRequired: isRequired,
-      showError: showError,
+      value: widget.value,
+      label: widget.label,
+      isRequired: widget.isRequired,
+      showError: widget.showError,
     );
 
     return buildOverlayCard(registry: widgetbookCardTypeRegistry);

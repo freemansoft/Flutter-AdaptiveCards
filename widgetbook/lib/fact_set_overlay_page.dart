@@ -4,7 +4,6 @@ import 'dart:async';
 
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_workspace/overlay_demo_scaffold.dart';
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
@@ -47,9 +46,14 @@ List<Fact>? factsForPreset(FactSetOverlayPreset preset) {
   };
 }
 
-final factSetOverlayPageKey = GlobalKey<State<FactSetOverlayPage>>();
+/// Widgetbook page that replaces the FactSet's facts with the [preset] arg via
+/// [RawAdaptiveCardState.setFacts]; `baseline` restores the card JSON facts.
+class const FactSetOverlayPage({
+  super.key,
 
-class const FactSetOverlayPage({super.key}) extends StatefulWidget {
+  /// Fact preset applied to the `demoFactSet` element (a story arg).
+  final FactSetOverlayPreset preset = FactSetOverlayPreset.baseline,
+}) extends StatefulWidget {
   @override
   State<FactSetOverlayPage> createState() => _FactSetOverlayPageState();
 }
@@ -108,18 +112,7 @@ class _FactSetOverlayPageState extends State<FactSetOverlayPage>
 
   @override
   Widget build(BuildContext context) {
-    final preset = context.knobs.object.dropdown<FactSetOverlayPreset>(
-      label: 'Baseline restores to preset',
-      options: FactSetOverlayPreset.values,
-      initialOption: FactSetOverlayPreset.baseline,
-      labelBuilder: (value) => switch (value) {
-        FactSetOverlayPreset.baseline => 'Baseline',
-        FactSetOverlayPreset.colors => 'Colors',
-        FactSetOverlayPreset.cities => 'Cities',
-        FactSetOverlayPreset.foods => 'Foods',
-      },
-    );
-    _syncPresetKnob(preset);
+    _syncPresetKnob(widget.preset);
 
     return buildOverlayCard(registry: widgetbookCardTypeRegistry);
   }

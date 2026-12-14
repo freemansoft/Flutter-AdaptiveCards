@@ -296,10 +296,10 @@ Baseline + overlay model: [`docs/reactive-riverpod.md`](../../../docs/reactive-r
 When adding an interactive demo under **`widgetbook/`** (sample program, not published package):
 
 1. Register **new asset directories** in `widgetbook/pubspec.yaml` (`flutter: assets:`) — each folder path must be listed explicitly.
-2. Add the use case in `widgetbook/lib/adaptive_cards_use_cases.dart` (or a dedicated `*_page.dart` when host callbacks are required).
-3. Run `cd widgetbook && fvm dart run build_runner build` after use-case changes.
+2. Add a `_Story` in the matching `widgetbook/lib/stories/**/*.stories.dart` file (or a dedicated `*_page.dart` with its own stories file when host callbacks are required).
+3. Run `cd widgetbook && fvm dart run build_runner build && fvm flutter test` after story changes.
 
-For **host-overlay knob demos** (`*_overlay_page.dart`, `setText` / `setFacts`, page `GlobalKey` pattern), follow **`adaptive-cards-widgetbook-overlay-demos`** and [`docs/widgetbook-overlay-demos.md`](../../../docs/widgetbook-overlay-demos.md).
+For **host-overlay knob demos** (`*_overlay_page.dart`, `setText` / `setFacts`, keep-state story setup), follow **`adaptive-cards-widgetbook-overlay-demos`** and [`docs/widgetbook-overlay-demos.md`](../../../docs/widgetbook-overlay-demos.md).
 
 See [`widgetbook/README.md`](../../../widgetbook/README.md).
 

@@ -11,7 +11,7 @@ inside the process**, driven by
 [`driver_main.dart`](driver_main.dart).
 
 All paths below are relative to `widgetbook/`. Every `flutter`/`dart` command is
-prefixed with `fvm` (the repo pins Flutter 3.44.0 via FVM; bare `flutter` may be
+prefixed with `fvm` (the repo pins Flutter 3.50.3 via FVM; bare `flutter` may be
 the wrong version).
 
 ## Prerequisites
@@ -35,15 +35,17 @@ fvm flutter pub get
 cd widgetbook
 ```
 
-**Code generation.** widgetbook is code-generated: `main.dart` imports
-`lib/main.directories.g.dart`, which indexes every `@widgetbook.UseCase`.
+**Code generation.** widgetbook 4 is code-generated: `main.dart` imports
+`lib/components.g.dart`, which lists the component of every
+`lib/**/*.stories.dart` file (each also gets a `*.stories.g.dart` part).
 `drive.sh` runs this automatically when the file is missing; to do it by hand:
 
 ```bash
-fvm dart run build_runner build --delete-conflicting-outputs
+fvm dart run build_runner build
 ```
 
-Regenerate + restart after adding/renaming a use case or sample folder.
+Regenerate + restart after adding/renaming a story or sample folder.
+`build.yaml` disables widgetbook's telemetry builder.
 
 ## Run (agent path) — build, launch, screenshot, quit
 
@@ -53,10 +55,10 @@ Regenerate + restart after adding/renaming a use case or sample folder.
 
 What it does, with no human input:
 
-1. Generates `main.directories.g.dart` if absent.
+1. Generates `components.g.dart` if absent.
 2. `fvm flutter run -d macos -t .claude/skills/run-widgetbook/driver_main.dart`
-   — launches the real `WidgetbookApp`.
-3. After first paint the app rasterises itself (a `RepaintBoundary` → PNG) into
+   — launches the real widgetbook (`runWidgetbook(widgetbookConfig)`).
+3. After first paint the app rasterises its root render-view layer to a PNG in
    its sandbox temp dir and prints `SCREENSHOT_WRITTEN: <path>`.
 4. The script copies that PNG to `./widgetbook_screenshot.png` and quits the app.
 
@@ -66,21 +68,32 @@ Pass a custom output path as the first argument:
 .claude/skills/run-widgetbook/drive.sh /tmp/wb.png
 ```
 
+Open a story instead of the home page with `WIDGETBOOK_ROUTE` (URL-encoded
+story path). Adding `panels=navigation,args` forces the desktop layout, so the
+capture shows the navigation tree and the Args panel:
+
+```bash
+WIDGETBOOK_ROUTE='/?path=%5BComponents%5D%2FTextBlock%2FText%20overlay%2FText%20overlay%20(knob)&panels=navigation,args' \
+  .claude/skills/run-widgetbook/drive.sh /tmp/wb_story.png
+```
+
 First macOS build takes a few minutes; incremental runs are ~30–60s. The
 trailing `Terminated: 15` / `Lost connection to device` lines are the script
 quitting the app — expected, exit code is still 0.
 
-**Verified result** — the PNG shows the Widgetbook home ("Adaptive Cards for
-Flutter" with the New / Legacy / This repository link cards) and the
-Navigation / Addons / Knobs bar, in the dark default theme.
+**Verified result** (widgetbook 4.0.0-beta.16, 2026-12-13) — the PNG shows the
+Widgetbook home ("Adaptive Cards for Flutter" with the New / Legacy / This
+repository link cards) and the Navigation / Addons / Args bar, in the dark
+default theme. With the `WIDGETBOOK_ROUTE` example above, the navigation
+panel's footer reads "60 Components • 138 Stories".
 
 ## Run (human path)
 
 Opens a real window and blocks until you press `q`. To browse the catalog and
-have it pick up JSON/use-case changes:
+have it pick up JSON/story changes:
 
 ```bash
-fvm dart run build_runner build --delete-conflicting-outputs
+fvm dart run build_runner build
 fvm flutter run -d macos
 ```
 
@@ -92,8 +105,9 @@ Useless headless — it just waits for a window nobody can see.
 fvm flutter test
 ```
 
-Verified: 1 placeholder test passes (`test/widget_test.dart`). widgetbook's real
-coverage lives in the library packages under `../packages/`.
+Verified: 3 tests pass (`test/catalog_test.dart`: story count, unique component
+paths, every local sample path exists). widgetbook's rendering coverage lives in
+the library packages under `../packages/`.
 
 ## Gotchas
 
@@ -107,11 +121,13 @@ coverage lives in the library packages under `../packages/`.
   Capture happens *inside* the app instead.
 - **`flutter screenshot` is useless here** — PNGs only for physical
   Android/iOS devices, not desktop.
-- **Missing/stale `main.directories.g.dart`** → build fails with an import
-  error on that file, or new use cases don't appear. Rerun `build_runner`.
+- **Missing/stale `components.g.dart`** → build fails with an import error on
+  that file, or new stories don't appear. Rerun `build_runner`.
+- **`build_runner` no longer accepts `--delete-conflicting-outputs`** (it warns
+  and ignores the flag); plain `build` is enough.
 - The captured layout is the **compact** Widgetbook shell (bottom Navigation /
-  Addons / Knobs bar) because the boundary is rasterised at the window's logical
-  size; the same app shows a wider master-detail layout in a maximized window.
+  Addons / Args bar) because the default window is narrow; add
+  `panels=navigation,args` to `WIDGETBOOK_ROUTE` to force the desktop layout.
 
 ## Troubleshooting
 

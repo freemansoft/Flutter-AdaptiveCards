@@ -2,8 +2,9 @@
 name: adaptive-cards-widgetbook-overlay-demos
 description: >
   Example/sample program only: patterns and registry for widgetbook host-overlay demo
-  pages (widgetbook/lib/*_overlay_page.dart). Use when adding or reviewing widgetbook
-  knob demos — not for package overlay architecture (see reactive-riverpod, form-inputs).
+  pages (widgetbook/lib/*_overlay_page.dart) and their widgetbook 4 stories. Use when
+  adding or reviewing widgetbook knob/arg demos — not for package overlay architecture
+  (see reactive-riverpod, form-inputs).
 ---
 
 # Widgetbook overlay demo pages (sample program)
@@ -12,13 +13,13 @@ description: >
 
 Canonical reference: [`docs/widgetbook-overlay-demos.md`](../../../docs/widgetbook-overlay-demos.md)
 
-Use this skill for **Widgetbook demo plumbing** (GlobalKey, knob lifecycle, use-case registration). Library overlay APIs are covered by **`adaptive-cards-testing`** and [`docs/reactive-riverpod.md`](../../../docs/reactive-riverpod.md).
+Use this skill for **Widgetbook demo plumbing** (keep-state story setup, arg lifecycle, story registration). Library overlay APIs are covered by **`adaptive-cards-testing`** and [`docs/reactive-riverpod.md`](../../../docs/reactive-riverpod.md).
 
 ## When to use
 
 - Adding or reviewing `widgetbook/lib/*_overlay_page.dart`
-- Explaining why `textBlockOverlayPageKey` / `factSetOverlayPageKey` exist
-- Choosing per-build vs change-only apply lifecycle for a new knob demo
+- Explaining why overlay stories use `_Defaults(setup: keepStateAcrossArgChanges)`
+- Choosing per-build vs change-only apply lifecycle for a new arg demo
 - Auditing registry drift between code and docs
 
 ## Quick workflow
@@ -31,10 +32,10 @@ Use this skill for **Widgetbook demo plumbing** (GlobalKey, knob lifecycle, use-
 
 ## Shared checklist (summary)
 
-- Page-level `GlobalKey` passed from `adaptive_cards_use_cases.dart`
+- Story in `widgetbook/lib/stories/components/<element>/<demo>.stories.dart` with `Meta(<Page>.new)`, a `ComponentMeta`, and `const _Defaults _defaults = _Defaults(setup: keepStateAcrossArgChanges);`
 - `OverlayDemoPageState` mixin from `widgetbook/lib/overlay_demo_scaffold.dart`
 - `widgetbookCardTypeRegistry` / `widgetbookChartOverlayCardTypeRegistry` from `widgetbook/lib/widgetbook_card_registry.dart`
-- Knobs read at top of `build()` before early returns
+- One constructor parameter per arg, defaulting to the JSON baseline; `build()` reads `widget.<arg>`
 - Per-page `_queue…` + mixin `scheduleOverlayApply` / `runWhenCardReady` (30-attempt retry)
 - `_lastApplied…` dedup
 - Prefer public `flutter_adaptive_cards_fs` imports
@@ -43,24 +44,24 @@ Use this skill for **Widgetbook demo plumbing** (GlobalKey, knob lifecycle, use-
 
 | Strategy | Use when | Example |
 | -------- | -------- | ------- |
-| Per-build queue | Cheap `setText`, string knobs | `text_block_overlay_page.dart` |
+| Per-build queue | Cheap `setText`, string args | `text_block_overlay_page.dart` |
 | Change-only sync | Heavy `setFacts`/`clearFacts`, dropdown presets | `fact_set_overlay_page.dart` |
 
 ## Registry (keep in sync with code)
 
-| Page | GlobalKey | Host API | Target id | Lifecycle | Use case |
-| ---- | --------- | -------- | --------- | --------- | -------- |
-| `text_block_overlay_page.dart` | `textBlockOverlayPageKey` | `setText` | `bodyText` | per-build | Text overlay (knob) |
-| `fact_set_overlay_page.dart` | `factSetOverlayPageKey` | `setFacts` / `clearFacts` | `demoFactSet` | change-only | Facts overlay (knob) |
+| Page | Stories file | Host API | Target id | Lifecycle | Story |
+| ---- | ------------ | -------- | --------- | --------- | ----- |
+| `text_block_overlay_page.dart` | `text_block/text_overlay.stories.dart` | `setText` | `bodyText` | per-build | Text overlay (knob) |
+| `fact_set_overlay_page.dart` | `fact_set/facts_overlay.stories.dart` | `setFacts` / `clearFacts` | `demoFactSet` | change-only | Facts overlay (knob) |
 
-Full columns (assets, knobs, spec links): see the doc registry table.
+Full columns (assets, args, spec links, the rating and chart pages): see the doc registry table.
 
 ## Adding a new overlay page
 
 Follow **Adding a new overlay demo** in [`docs/widgetbook-overlay-demos.md`](../../../docs/widgetbook-overlay-demos.md). Minimum deliverables:
 
 1. `*_overlay_page.dart` + sample JSON with element `id`
-2. Use case + `GlobalKey`
+2. Stories file with the keep-state `_Defaults`, then `fvm dart run build_runner build` and `fvm flutter test` in `widgetbook/`
 3. **Registry row** in the doc
 4. Library tests for the host API (not Widgetbook-only)
 
@@ -73,11 +74,11 @@ match shared patterns and its registry entry?
 
 ## Shared pattern compliance
 
-| Page | GlobalKey | Queue/retry | Knobs before early return | Dedup | Imports | Use case + key |
-| ---- | --------- | ----------- | ------------------------- | ----- | ------- | -------------- |
+| Page | Keep-state setup | Queue/retry | Args as constructor params | Dedup | Imports | Story registered |
+| ---- | ---------------- | ----------- | -------------------------- | ----- | ------- | ---------------- |
 
 ## Page-specific behavior
-Per page: host API, target id, knob label(s), lifecycle strategy, baseline/clear semantics.
+Per page: host API, target id, arg name(s), lifecycle strategy, baseline/clear semantics.
 
 ## vs sibling pages
 Justify lifecycle differences (per-build queue vs change-only sync).
@@ -87,7 +88,7 @@ Per page — only when registry lists doc paths; otherwise "checklist only."
 
 ## Registry hygiene
 Missing rows for existing `*_overlay_page.dart` files, or rows with a wrong
-GlobalKey, asset path, or use case name.
+stories file, asset path, or story name.
 
 ## Risk assessment
 
@@ -100,6 +101,6 @@ GlobalKey, asset path, or use case name.
 - **Registry update needed** — new/changed page not reflected in docs.
 ```
 
-Be precise: quote knob labels and API names exactly, reference file paths, and
+Be precise: quote arg names and API names exactly, reference file paths, and
 re-read live files before asserting state. Do not propose refactors unless the
 user asks to change implementation.
