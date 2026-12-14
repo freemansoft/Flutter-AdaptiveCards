@@ -148,7 +148,7 @@ class _RoundedCornersKnobsPageState extends State<RoundedCornersKnobsPage> {
         },
         {
           'type': 'Image',
-          'url': 'https://adaptivecards.io/content/cats/2.png',
+          'url': 'https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/cats/2.png',
           'size': 'Medium',
           'roundedCorners': rounded,
           'backgroundColor': '#FFDDDDDD',

@@ -32,7 +32,7 @@
                                 {
                                     "type": "Image",
                                     "size": "small",
-                                    "url": "https://adaptivecards.io/content/airplane.png",
+                                    "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png",
                                     "altText": "Airplane"
                                 }
                             ]
@@ -232,7 +232,7 @@
                             "items": [
                                 {
                                     "type": "Image",
-                                    "url": "https://adaptivecards.io/content/airplane.png",
+                                    "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png",
                                     "altText": "Airplane",
                                     "horizontalAlignment": "center",
                                     "size": "small"

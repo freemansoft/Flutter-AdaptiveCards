@@ -12,7 +12,7 @@
   "actions": [
     {
       "type": "Action.OpenUrl",
-      "iconUrl": "https://adaptivecards.io/content/cats/1.png",
+      "iconUrl": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/cats/1.png",
       "url": "http://adaptivecards.io",
       "title": "With Icon"
     }

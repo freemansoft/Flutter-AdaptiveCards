@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `material_ui` ^1.13.0 and `cupertino_ui` ^1.1.8 as dependencies.
 - `MemoryAdaptiveCardContentProvider` returns `Future.syncValue` (`future_sync_value` lint).
 - Fix the image URL in the `example14` test sample, which had an extra `assets/` path segment (`adaptivecards.io/content/assets/...`) that matched no hosted file. It now uses the same `content/Mostly%20Cloudy-Square.png` path as the other samples.
+- Point test sample images and the README logo at `raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/`. The previous `adaptivecards.io/content/*` and `cdn.adaptivecards.io/assets/*` URLs return 404. `airplane.png` becomes `Airplane.png` to match the upstream file name.
+- Fix the `example14` smoke test, which failed after the `example14` image URL fix. `example14` now shares an image URL with `example13`, so it renders that image from the cache and exceeds the 800x600 test surface. The test wraps `example14` in a scroll view as it does `example8`, and stubs image requests with `MyTestHttpOverrides` like the other widget tests.
 
 ## [0.17.0]
 

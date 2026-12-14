@@ -33,7 +33,7 @@
         {
           "type": "Column",
           "backgroundImage": {
-            "url": "https://adaptivecards.io/content/SmallVerticalLineGray.png",
+            "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/SmallVerticalLineGray.png",
             "fillMode": "repeatVertically",
             "horizontalAlignment": "center"
           },
@@ -41,7 +41,7 @@
             {
               "type": "Image",
               "horizontalAlignment": "center",
-              "url": "https://adaptivecards.io/content/CircleBlue_flight.png",
+              "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/CircleBlue_flight.png",
               "altText": "Location B: Flight"
             }
           ],
@@ -65,7 +65,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://cdn.adaptivecards.io/assets/location_gray.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/location_gray.png",
                       "altText": "Location"
                     }
                   ],
@@ -86,7 +86,7 @@
             },
             {
               "type": "Image",
-              "url": "https://adaptivecards.io/content/SeaTacMap.png",
+              "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/SeaTacMap.png",
               "size": "Stretch",
               "altText": "Map of the Seattle-Tacoma airport"
             }

@@ -18,7 +18,7 @@
         {
           "type": "Column",
           "backgroundImage": {
-            "url": "https://adaptivecards.io/content/SmallVerticalLineGray.png",
+            "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/SmallVerticalLineGray.png",
             "fillMode": "repeatVertically",
             "horizontalAlignment": "center"
           },
@@ -26,7 +26,7 @@
             {
               "type": "Image",
               "horizontalAlignment": "center",
-              "url": "https://adaptivecards.io/content/Gray_Dot.png",
+              "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Gray_Dot.png",
               "altText": "In transit"
             }
           ],
@@ -44,7 +44,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://cdn.adaptivecards.io/assets/car.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/car.png",
                       "altText": "Travel by car"
                     }
                   ],

@@ -26,7 +26,7 @@ void main() {
     expect(decorationImage.image, isA<NetworkImage>());
     expect(
       (decorationImage.image as NetworkImage).url,
-      'https://adaptivecards.io/content/airplane.png',
+      'https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png',
     );
     expect(decorationImage.fit, BoxFit.cover);
     expect(decorationImage.repeat, ImageRepeat.noRepeat);
@@ -53,7 +53,7 @@ void main() {
     expect(decorationImage.image, isA<NetworkImage>());
     expect(
       (decorationImage.image as NetworkImage).url,
-      'https://adaptivecards.io/content/airplane.png',
+      'https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png',
     );
     // fillMode: repeat maps to fit: BoxFit.none and repeat: ImageRepeat.repeat
     expect(decorationImage.fit, BoxFit.none);
@@ -73,7 +73,7 @@ void main() {
               {
                 "type": "Container",
                 "minHeight": "240px",
-                "backgroundImage": "https://adaptivecards.io/content/airplane.png"
+                "backgroundImage": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png"
               }
             ],
             "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
@@ -92,7 +92,7 @@ void main() {
       expect(imageWidget.image, isA<NetworkImage>());
       expect(
         (imageWidget.image as NetworkImage).url,
-        'https://adaptivecards.io/content/airplane.png',
+        'https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png',
       );
     },
   );
@@ -114,7 +114,7 @@ void main() {
                     "type": "Column",
                     "width": "20px",
                     "minHeight": "20px",
-                    "backgroundImage": "https://adaptivecards.io/content/airplane.png"
+                    "backgroundImage": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png"
                   }
                 ]
               }
@@ -135,7 +135,7 @@ void main() {
       expect(imageWidget.image, isA<NetworkImage>());
       expect(
         (imageWidget.image as NetworkImage).url,
-        'https://adaptivecards.io/content/airplane.png',
+        'https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png',
       );
     },
   );

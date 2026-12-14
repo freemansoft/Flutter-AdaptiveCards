@@ -17,7 +17,7 @@
               "items": [
                 {
                   "type": "Image",
-                  "url": "https://adaptivecards.io/content/cats/3.png",
+                  "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/cats/3.png",
                   "size": "medium",
                   "horizontalAlignment": "center"
                 },
@@ -62,7 +62,7 @@
               "items": [
                 {
                   "type": "Image",
-                  "url": "https://adaptivecards.io/content/cats/2.png",
+                  "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/cats/2.png",
                   "size": "medium",
                   "horizontalAlignment": "center"
                 },

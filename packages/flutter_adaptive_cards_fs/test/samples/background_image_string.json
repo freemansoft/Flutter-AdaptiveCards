@@ -4,7 +4,7 @@
   "body": [
     {
       "type": "Container",
-      "backgroundImage": "https://adaptivecards.io/content/airplane.png",
+      "backgroundImage": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png",
       "items": [
         {
           "type": "TextBlock",

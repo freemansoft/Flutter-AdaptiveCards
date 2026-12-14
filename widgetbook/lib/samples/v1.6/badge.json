@@ -17,7 +17,7 @@
       "type": "Badge",
       "text": "Accent Badge",
       "style": "accent",
-      "iconUrl": "https://adaptivecards.io/content/cats/1.png",
+      "iconUrl": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/cats/1.png",
       "iconAlignment": "left"
     },
     {
