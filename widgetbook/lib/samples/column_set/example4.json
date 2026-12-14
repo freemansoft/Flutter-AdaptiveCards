@@ -16,7 +16,7 @@
                     "type": "Column",
                     "width": "stretch",
                     "backgroundImage": {
-                        "url": "https://adaptivecards.io/content/airplane.png"
+                        "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png"
                     },
                     "items": [
                         {
@@ -29,7 +29,7 @@
                     "width": "stretch",
                     "type": "Column",
                     "backgroundImage": {
-                        "url": "https://adaptivecards.io/content/airplane.png",
+                        "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png",
                         "fillMode": "repeatHorizontally"
                     },
                     "items": [
@@ -43,7 +43,7 @@
                     "width": "stretch",
                     "type": "Column",
                     "backgroundImage": {
-                        "url": "https://adaptivecards.io/content/airplane.png",
+                        "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png",
                         "fillMode": "repeatVertically"
                     },
                     "items": [
@@ -58,7 +58,7 @@
                     "width": "stretch",
                     "style": "emphasis",
                     "backgroundImage": {
-                        "url": "https://adaptivecards.io/content/airplane.png",
+                        "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png",
                         "fillMode": "repeat"
                     },
                     "items": [

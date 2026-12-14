@@ -14,7 +14,7 @@ This is the object version
 
 ```json
     "backgroundImage": {
-        "url": "https://adaptivecards.io/content/airplane.png",
+        "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png",
         "fillMode": "repeat"
     },
 ```
@@ -22,7 +22,7 @@ This is the object version
 The text version is
 
 ```json
-    "backgroundImage": "https://adaptivecards.io/content/airplane.png",
+    "backgroundImage": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Airplane.png",
 ```
 
 ## Existing functionality

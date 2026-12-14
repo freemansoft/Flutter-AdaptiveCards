@@ -6,6 +6,7 @@
 - Migrate to `package:material_ui`; localization delegates come from `GlobalMaterialLocalizations.delegates`. Drop the direct `flutter_localizations` dependency.
 - Wrap `AccessibilityTools` in `MaterialUiCompatibilityBridge` and keep SDK `ThemeData` for `MaterialThemeAddon`, because widgetbook 3.25.0 and accessibility_tools 2.8.0 still build on SDK Material.
 - Upgrade `format` to 4.1.0. widgetbook stays on 3.25.0 (latest stable) and accessibility_tools on 2.8.0, which 3.25.0 requires.
+- Point sample card images at `raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/`. The previous `adaptivecards.io/content/*` and `cdn.adaptivecards.io/assets/*` URLs return 404.
 
 ## [0.17.0]
 

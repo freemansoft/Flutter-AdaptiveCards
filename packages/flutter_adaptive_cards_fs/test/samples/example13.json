@@ -24,7 +24,7 @@
           "items": [
             {
               "type": "Image",
-              "url": "https://adaptivecards.io/content/Mostly%20Cloudy-Square.png",
+              "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Mostly%20Cloudy-Square.png",
               "size": "small"
             }
           ]

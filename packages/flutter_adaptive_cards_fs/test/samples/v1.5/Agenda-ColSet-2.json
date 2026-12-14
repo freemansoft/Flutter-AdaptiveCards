@@ -22,7 +22,7 @@
                     {
                       "type": "Image",
                       "horizontalAlignment": "left",
-                      "url": "https://adaptivecards.io/content/Conflict.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Conflict.png",
                       "altText": "Calendar conflict"
                     }
                   ],
@@ -55,7 +55,7 @@
         {
           "type": "Column",
           "backgroundImage": {
-            "url": "https://adaptivecards.io/content/SmallVerticalLineGray.png",
+            "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/SmallVerticalLineGray.png",
             "fillMode": "repeatVertically",
             "horizontalAlignment": "center"
           },
@@ -63,7 +63,7 @@
             {
               "type": "Image",
               "horizontalAlignment": "center",
-              "url": "https://adaptivecards.io/content/CircleGreen_coffee.png",
+              "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/CircleGreen_coffee.png",
               "altText": "Location A: Coffee"
             }
           ],
@@ -87,7 +87,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://cdn.adaptivecards.io/assets/location_gray.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/location_gray.png",
                       "altText": "Location"
                     }
                   ],
@@ -113,19 +113,19 @@
               "images": [
                 {
                   "type": "Image",
-                  "url": "https://adaptivecards.io/content/person_w1.png",
+                  "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/person_w1.png",
                   "size": "small",
                   "altText": "Person with bangs"
                 },
                 {
                   "type": "Image",
-                  "url": "https://adaptivecards.io/content/person_m1.png",
+                  "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/person_m1.png",
                   "size": "small",
                   "altText": "Person with glasses and short hair"
                 },
                 {
                   "type": "Image",
-                  "url": "https://adaptivecards.io/content/person_w2.png",
+                  "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/person_w2.png",
                   "size": "small",
                   "altText": "Person smiling"
                 }
@@ -140,7 +140,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://adaptivecards.io/content/power_point.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/power_point.png",
                       "altText": "Powerpoint presentation"
                     }
                   ],

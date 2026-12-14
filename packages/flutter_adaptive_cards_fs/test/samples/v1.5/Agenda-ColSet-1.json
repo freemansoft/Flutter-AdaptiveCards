@@ -23,7 +23,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://adaptivecards.io/content/LocationGreen_A.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/LocationGreen_A.png",
                       "altText": "Location A"
                     }
                   ],
@@ -65,7 +65,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://adaptivecards.io/content/LocationBlue_B.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/LocationBlue_B.png",
                       "altText": "Location B"
                     }
                   ],
@@ -107,7 +107,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://adaptivecards.io/content/LocationRed_C.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/LocationRed_C.png",
                       "altText": "Location C"
                     }
                   ],

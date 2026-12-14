@@ -8,6 +8,12 @@ import 'utils/test_utils.dart';
 
 /// These test just validate the samples render without errors
 void main() {
+  setUp(() {
+    // Stub image requests so samples render real images instead of the
+    // error placeholder, whose text includes the full URL.
+    HttpOverrides.global = MyTestHttpOverrides();
+  });
+
   // The Video player doesn't work on windows or linux
   // https://pub.dev/packages/video_player
   // PLatform doesn't have Platform.isWeb
@@ -19,8 +25,10 @@ void main() {
     testWidgets('example$i smoke test', (tester) async {
       Widget widget = getTestWidgetFromPath(path: 'example$i.json');
 
-      // This ones pretty big, we need to wrap in in a scrollable
-      if (i == 8) {
+      // These are taller than the 800x600 test surface once their images
+      // render, so wrap them in a scrollable. example14 shares its image URL
+      // with example13, so it renders from the image cache when run in order.
+      if (i == 8 || i == 14) {
         widget = SingleChildScrollView(child: IntrinsicHeight(child: widget));
       }
       await tester.pumpWidget(widget);

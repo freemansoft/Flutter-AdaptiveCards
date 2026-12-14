@@ -23,7 +23,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://adaptivecards.io/content/LocationGreen_A.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/LocationGreen_A.png",
                       "altText": "Location A"
                     }
                   ],
@@ -65,7 +65,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://adaptivecards.io/content/LocationBlue_B.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/LocationBlue_B.png",
                       "altText": "Location B"
                     }
                   ],
@@ -107,7 +107,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://adaptivecards.io/content/LocationRed_C.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/LocationRed_C.png",
                       "altText": "Location C"
                     }
                   ],
@@ -152,7 +152,7 @@
                     {
                       "type": "Image",
                       "horizontalAlignment": "left",
-                      "url": "https://adaptivecards.io/content/Conflict.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Conflict.png",
                       "altText": "Calendar conflict"
                     }
                   ],
@@ -185,7 +185,7 @@
         {
           "type": "Column",
           "backgroundImage": {
-            "url": "https://adaptivecards.io/content/SmallVerticalLineGray.png",
+            "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/SmallVerticalLineGray.png",
             "fillMode": "repeatVertically",
             "horizontalAlignment": "center"
           },
@@ -193,7 +193,7 @@
             {
               "type": "Image",
               "horizontalAlignment": "center",
-              "url": "https://adaptivecards.io/content/CircleGreen_coffee.png",
+              "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/CircleGreen_coffee.png",
               "altText": "Location A: Coffee"
             }
           ],
@@ -217,7 +217,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://adaptivecards.io/content/location_gray.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/location_gray.png",
                       "altText": "Location"
                     }
                   ],
@@ -243,19 +243,19 @@
               "images": [
                 {
                   "type": "Image",
-                  "url": "https://adaptivecards.io/content/person_w1.png",
+                  "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/person_w1.png",
                   "size": "small",
                   "altText": "Person with bangs"
                 },
                 {
                   "type": "Image",
-                  "url": "https://adaptivecards.io/content/person_m1.png",
+                  "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/person_m1.png",
                   "size": "small",
                   "altText": "Person with glasses and short hair"
                 },
                 {
                   "type": "Image",
-                  "url": "https://adaptivecards.io/content/person_w2.png",
+                  "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/person_w2.png",
                   "size": "small",
                   "altText": "Person smiling"
                 }
@@ -270,7 +270,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://adaptivecards.io/content/power_point.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/power_point.png",
                       "altText": "Powerpoint presentation"
                     }
                   ],
@@ -305,7 +305,7 @@
         {
           "type": "Column",
           "backgroundImage": {
-            "url": "https://adaptivecards.io/content/SmallVerticalLineGray.png",
+            "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/SmallVerticalLineGray.png",
             "fillMode": "repeatVertically",
             "horizontalAlignment": "center"
           },
@@ -313,7 +313,7 @@
             {
               "type": "Image",
               "horizontalAlignment": "center",
-              "url": "https://adaptivecards.io/content/Gray_Dot.png",
+              "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/Gray_Dot.png",
               "altText": "Gray dot"
             }
           ],
@@ -331,7 +331,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://adaptivecards.io/content/car.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/car.png",
                       "altText": "Travel by car"
                     }
                   ],
@@ -382,7 +382,7 @@
         {
           "type": "Column",
           "backgroundImage": {
-            "url": "https://adaptivecards.io/content/SmallVerticalLineGray.png",
+            "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/SmallVerticalLineGray.png",
             "fillMode": "repeatVertically",
             "horizontalAlignment": "center"
           },
@@ -390,7 +390,7 @@
             {
               "type": "Image",
               "horizontalAlignment": "center",
-              "url": "https://adaptivecards.io/content/CircleBlue_flight.png",
+              "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/CircleBlue_flight.png",
               "altText": "Location B: Flight"
             }
           ],
@@ -414,7 +414,7 @@
                   "items": [
                     {
                       "type": "Image",
-                      "url": "https://adaptivecards.io/content/location_gray.png",
+                      "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/location_gray.png",
                       "altText": "Location"
                     }
                   ],
@@ -435,7 +435,7 @@
             },
             {
               "type": "Image",
-              "url": "https://adaptivecards.io/content/SeaTacMap.png",
+              "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/SeaTacMap.png",
               "size": "stretch",
               "altText": "Map of the Seattle-Tacoma airport"
             }

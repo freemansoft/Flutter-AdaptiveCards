@@ -6,7 +6,7 @@ This is an Adaptive Card implementation for Flutter that is built from a fork of
 
 This project is in no way associated with Microsoft. It is an open source project to create an adaptive card implementation for Flutter.
 
-![Adaptive Cards](https://adaptivecards.io/content/bf-logo.png)
+![Adaptive Cards](https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/bf-logo.png)
 
 ### References
 

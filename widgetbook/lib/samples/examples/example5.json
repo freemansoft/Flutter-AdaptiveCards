@@ -20,15 +20,15 @@
       "images": [
         {
           "type": "Image",
-          "url": "https://adaptivecards.io/content/steak.jpeg"
+          "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/steak.jpeg"
         },
         {
           "type": "Image",
-          "url": "https://adaptivecards.io/content/chicken.jpeg"
+          "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/chicken.jpeg"
         },
         {
           "type": "Image",
-          "url": "https://adaptivecards.io/content/tofu.jpeg"
+          "url": "https://raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/tofu.jpeg"
         }
       ]
     }
