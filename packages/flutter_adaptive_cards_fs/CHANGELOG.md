@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replace the Linux `v1_6_popover_base` golden with the CI-rendered image. It was the only Linux cards golden that failed under 3.50.3, from the same dialog scrim change.
 - Add `material_ui` ^1.13.0 and `cupertino_ui` ^1.1.8 as dependencies.
 - `MemoryAdaptiveCardContentProvider` returns `Future.syncValue` (`future_sync_value` lint).
+- Fix the image URL in the `example14` test sample, which had an extra `assets/` path segment (`adaptivecards.io/content/assets/...`) that matched no hosted file. It now uses the same `content/Mostly%20Cloudy-Square.png` path as the other samples.
 
 ## [0.17.0]
 
