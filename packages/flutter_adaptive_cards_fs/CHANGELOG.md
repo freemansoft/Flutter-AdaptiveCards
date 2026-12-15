@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.18.0]
 
 - Require Dart SDK 3.14 and Flutter 3.50.3.
+- Fix `Action.ShowCard` inside an `ActionSet` element showing nothing when pressed. Only the card root rendered expanded cards, and only for its own `actions`. `ActionSet` now renders its expanded card below its buttons. `expandedShowCardIdProvider` is now overridden per `AdaptiveCardElement` (as documented) and per `ActionSet`; it was shared by the whole card, so expanding a ShowCard nested in an expanded card collapsed the outer card.
 - Import Material from `package:material_ui` instead of the deprecated `package:flutter/material.dart`. Host apps render cards under a `material_ui` `MaterialApp`. See the README section on `package:material_ui`.
 - Import Cupertino from `package:cupertino_ui`.
 - Dialogs opened through `showDialog` (`Action.Popover`, `Action.OpenUrlDialog`, the debug JSON dialog) use the `material_ui` Material 3 scrim as the modal barrier color, which is lighter than the previous `Colors.black54`. Hosts can set `DialogTheme.barrierColor` to restore the old color.

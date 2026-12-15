@@ -85,14 +85,14 @@ Which `GenericAction` handles each type, and which host handler (if any) it forw
 | `Action.ToggleVisibility` | `DefaultToggleVisibilityAction`          | **none** — done in-card (mutates document state)                   |
 | `Action.ResetInputs`      | `DefaultResetInputsAction`               | **none** — in-card reset                                           |
 | `Action.Popover`          | `DefaultPopoverAction`                   | **none** — renders nested card in a dialog, in-card                |
-| `Action.ShowCard`         | special-cased (root card only)           | **none** — in-card UI toggle                                       |
+| `Action.ShowCard`         | special-cased (`AdaptiveActionShowCard`) | **none** — in-card UI toggle                                       |
 | root `refresh`            | **no `GenericAction`** (not in registry) | `onRefresh` (direct)                                               |
 | root `authentication`     | **no `GenericAction`** (not in registry) | `onSignin` (direct)                                                |
 
 Three cases fall out of this:
 
 1. **Both run (GenericAction → handler):** Submit, Execute, OpenUrl, OpenUrlDialog, Http — the `Default*Action` does in-card work, then calls the host callback.
-2. **Only the GenericAction:** ToggleVisibility, ResetInputs, Popover, and root-card ShowCard have no matching host callback (handled entirely in-card); Submit/Execute also stop here when validation fails or no handler is installed.
+2. **Only the GenericAction:** ToggleVisibility, ResetInputs, Popover, and ShowCard (root `actions` or an `ActionSet`) have no matching host callback (handled entirely in-card); Submit/Execute also stop here when validation fails or no handler is installed.
 3. **Only the handler (no GenericAction):** root `refresh` → `onRefresh` and root `authentication` → `onSignin` skip the registry and call the handler directly.
 
 > Source of truth: the type→class map in `lib/src/action/action_type_registry.dart` and each `Default*Action.tap` in `lib/src/action/default_actions.dart`.

@@ -1,5 +1,7 @@
 import 'package:flutter_adaptive_cards_fs/src/adaptive_mixins.dart';
 import 'package:flutter_adaptive_cards_fs/src/additional.dart';
+import 'package:flutter_adaptive_cards_fs/src/cards/actions/show_card.dart';
+import 'package:flutter_adaptive_cards_fs/src/cards/adaptive_card_element.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,6 +46,10 @@ class ActionSetState extends ConsumerState<ActionSet>
 
   bool _overflowExpanded = false;
 
+  /// Nested cards expanded by this set's `Action.ShowCard` actions, primary
+  /// and overflow; rendered below the buttons by a [ShowCardSlot].
+  List<AdaptiveCardElement> showCardTargets = [];
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -73,6 +79,10 @@ class ActionSetState extends ConsumerState<ActionSet>
     overflowActions.addAll(
       overflowMaps.map((map) => cardTypeRegistry.getAction(map: map)),
     );
+    showCardTargets = buildShowCardTargets(
+      [...activeActions, ...overflowActions],
+      cardTypeRegistry,
+    );
   }
 
   @override
@@ -80,44 +90,50 @@ class ActionSetState extends ConsumerState<ActionSet>
     final resolver = styleResolver;
     final actionsConfig = resolver.getActionsConfig();
 
-    return Visibility(
-      visible: isVisible,
-      child: SeparatorElement(
-        adaptiveMap: adaptiveMap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Wrap(
-              spacing: actionsConfig?.buttonSpacing.toDouble() ?? 10,
-              runSpacing: actionsConfig?.buttonSpacing.toDouble() ?? 10,
-              direction:
-                  actionsConfig?.actionsOrientation.toLowerCase() == 'vertical'
-                  ? Axis.vertical
-                  : Axis.horizontal,
-              alignment: _getWrapAlignment(
-                actionsConfig?.actionAlignment ?? 'left',
-              ),
-              children: [
-                ...activeActions,
-                if (overflowActions.isNotEmpty)
-                  IconButton(
-                    key: const Key('action_set_overflow'),
-                    icon: const Icon(Icons.more_horiz),
-                    tooltip: 'More actions',
-                    onPressed: () => setState(
-                      () => _overflowExpanded = !_overflowExpanded,
-                    ),
-                  ),
-              ],
-            ),
-            if (_overflowExpanded && overflowActions.isNotEmpty)
+    // Own ShowCard state, so expanding a card here leaves cards expanded by
+    // the root actions or another ActionSet open.
+    return ShowCardScope(
+      child: Visibility(
+        visible: isVisible,
+        child: SeparatorElement(
+          adaptiveMap: adaptiveMap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
               Wrap(
                 spacing: actionsConfig?.buttonSpacing.toDouble() ?? 10,
                 runSpacing: actionsConfig?.buttonSpacing.toDouble() ?? 10,
-                children: overflowActions,
+                direction:
+                    actionsConfig?.actionsOrientation.toLowerCase() ==
+                        'vertical'
+                    ? Axis.vertical
+                    : Axis.horizontal,
+                alignment: _getWrapAlignment(
+                  actionsConfig?.actionAlignment ?? 'left',
+                ),
+                children: [
+                  ...activeActions,
+                  if (overflowActions.isNotEmpty)
+                    IconButton(
+                      key: const Key('action_set_overflow'),
+                      icon: const Icon(Icons.more_horiz),
+                      tooltip: 'More actions',
+                      onPressed: () => setState(
+                        () => _overflowExpanded = !_overflowExpanded,
+                      ),
+                    ),
+                ],
               ),
-          ],
+              if (_overflowExpanded && overflowActions.isNotEmpty)
+                Wrap(
+                  spacing: actionsConfig?.buttonSpacing.toDouble() ?? 10,
+                  runSpacing: actionsConfig?.buttonSpacing.toDouble() ?? 10,
+                  children: overflowActions,
+                ),
+              ShowCardSlot(targets: showCardTargets),
+            ],
+          ),
         ),
       ),
     );

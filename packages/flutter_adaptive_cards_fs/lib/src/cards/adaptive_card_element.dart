@@ -12,6 +12,7 @@ import 'package:flutter_adaptive_cards_fs/src/reference_resolver.dart';
 import 'package:flutter_adaptive_cards_fs/src/responsive/layout_children.dart';
 import 'package:flutter_adaptive_cards_fs/src/responsive/width_bucket.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/providers.dart';
+import 'package:flutter_adaptive_cards_fs/src/riverpod/show_card_ui_notifier.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/associated_inputs.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -255,14 +256,9 @@ class AdaptiveCardElementState extends State<AdaptiveCardElement>
           ...overflowActions.whereType<AdaptiveActionShowCard>(),
         ],
       );
-      showCardTargetElements = List<AdaptiveCardElement>.from(
-        showCardActions
-            .map(
-              (action) => cardTypeRegistry.getElement(
-                map: action.adaptiveMap['card'],
-              ) as AdaptiveCardElement,
-            )
-            .toList(),
+      showCardTargetElements = buildShowCardTargets(
+        showCardActions,
+        cardTypeRegistry,
       );
     }
   }
@@ -310,17 +306,7 @@ class AdaptiveCardElementState extends State<AdaptiveCardElement>
     // The action strip and expanded show-card host render below the body.
     final List<Widget> trailingWidgets = [
       actionWidget,
-      Consumer(
-        builder: (context, ref, _) {
-          final expandedId = ref.watch(expandedShowCardIdProvider);
-          if (expandedId == null) return const SizedBox.shrink();
-          final target = showCardTargetElements.where(
-            (c) => c.id == expandedId,
-          );
-          if (target.isEmpty) return const SizedBox.shrink();
-          return target.first;
-        },
-      ),
+      ShowCardSlot(targets: showCardTargetElements),
     ];
 
     // Body items honor an optional root `layouts` array (Layout.Flow) chosen
@@ -418,6 +404,9 @@ class AdaptiveCardElementState extends State<AdaptiveCardElement>
     return ProviderScope(
       overrides: [
         adaptiveCardElementStateProvider.overrideWithValue(this),
+        // Card-local ShowCard state: a nested card's ShowCard must not
+        // collapse the card that contains it.
+        expandedShowCardIdProvider.overrideWith(ExpandedShowCardIdNotifier.new),
       ],
       child: LayoutBuilder(
         builder: (context, constraints) {

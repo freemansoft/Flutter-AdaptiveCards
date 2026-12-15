@@ -1,7 +1,9 @@
 import 'package:flutter_adaptive_cards_fs/src/adaptive_mixins.dart';
 import 'package:flutter_adaptive_cards_fs/src/additional.dart';
 import 'package:flutter_adaptive_cards_fs/src/cards/adaptive_card_element.dart';
+import 'package:flutter_adaptive_cards_fs/src/registry.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/providers.dart';
+import 'package:flutter_adaptive_cards_fs/src/riverpod/show_card_ui_notifier.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,5 +108,63 @@ class AdaptiveActionShowCardState extends ConsumerState<AdaptiveActionShowCard>
         child: wrappedButton,
       ),
     );
+  }
+}
+
+/// Builds the nested cards that the `Action.ShowCard` widgets in [actions]
+/// expand, for a [ShowCardSlot] in the same action strip.
+List<AdaptiveCardElement> buildShowCardTargets(
+  Iterable<Widget> actions,
+  CardTypeRegistry registry,
+) => actions
+    .whereType<AdaptiveActionShowCard>()
+    .map((action) => registry.getElement(map: action.adaptiveMap['card']))
+    .whereType<AdaptiveCardElement>()
+    .toList();
+
+/// Gives the action strip under [child] its own expanded-ShowCard state.
+///
+/// Wrap each `ActionSet` element's buttons and [ShowCardSlot] in one so that
+/// expanding a card there does not collapse a card expanded by another action
+/// strip. `AdaptiveCardElement` installs the same override in its own scope.
+class const ShowCardScope({
+  super.key,
+
+  /// The action buttons and [ShowCardSlot] that share this state.
+  required final Widget child,
+}) extends StatelessWidget {
+  /// Creates a scope with no card expanded.
+  this;
+
+  @override
+  Widget build(BuildContext context) => ProviderScope(
+    overrides: [
+      expandedShowCardIdProvider.overrideWith(ExpandedShowCardIdNotifier.new),
+    ],
+    child: child,
+  );
+}
+
+/// Renders whichever of [targets] the enclosing scope has expanded, or
+/// nothing when none is.
+///
+/// Place it below the action buttons whose `Action.ShowCard` built [targets].
+class const ShowCardSlot({
+  super.key,
+
+  /// Nested cards from [buildShowCardTargets].
+  required final List<AdaptiveCardElement> targets,
+}) extends ConsumerWidget {
+  /// Creates a slot for [targets].
+  this;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final expandedId = ref.watch(expandedShowCardIdProvider);
+    if (expandedId == null) return const SizedBox.shrink();
+    for (final target in targets) {
+      if (target.id == expandedId) return target;
+    }
+    return const SizedBox.shrink();
   }
 }
