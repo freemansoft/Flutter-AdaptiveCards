@@ -1,6 +1,6 @@
 # Migration to `material_ui` and `cupertino_ui` — design note
 
-Status: executed 2026-12-13 with the Flutter 3.50.3 / Dart 3.14.3 upgrade, for the 0.18.0 release. 3.50 deprecates `package:flutter/material.dart` (gate 1) and 0.17.0 is published (gate 4). The rule amendment in gate 5 landed in the same change. Gate 2 was partly met: chewie 1.18.1 and flutter_riverpod 3.5.0 import `material_ui`; widgetbook 3.25.0 and accessibility_tools 2.8.0 do not, so the widgetbook sample keeps SDK `ThemeData` for `MaterialThemeAddon` and wraps `AccessibilityTools` in `MaterialUiCompatibilityBridge`. `dart fix --code=migrate_design_widgets` converted every tree with no hand edits beyond the pubspec additions (gate 7).
+Status: executed 2026-12-13 with the Flutter 3.50.3 / Dart 3.14.3 upgrade, for the 0.18.0 release. 3.50 deprecates `package:flutter/material.dart` (gate 1) and 0.17.0 is published (gate 4). The rule amendment in gate 5 landed in the same change. Gate 2 was partly met: chewie 1.18.1 and flutter_riverpod 3.5.0 import `material_ui`; widgetbook 3.25.0 and accessibility_tools 2.8.0 do not, so the widgetbook sample kept SDK `ThemeData` for `MaterialThemeAddon` and wrapped `AccessibilityTools` in `MaterialUiCompatibilityBridge`. A follow-up change on 2026-12-13 moved the sample to widgetbook 4.0.0-beta.16 and accessibility_tools 3.0.0, both of which import `material_ui`, and removed the SDK `ThemeData` alias and the bridge. `dart fix --code=migrate_design_widgets` converted every tree with no hand edits beyond the pubspec additions (gate 7).
 
 Original status: deferred. Written 2026-09-13 while the repo sat on Flutter 3.47.4 / Dart 3.13.3. This note records what was learned about the migration so the task plan can be written when the work is scheduled; it is not the plan.
 
@@ -92,6 +92,6 @@ The gates from the SDK-upgrade and primary-constructor branches, unchanged: `fvm
 
 ## Open questions to settle when the plan is written
 
-1. Whether widgetbook 4 (still a beta on 2026-09-13) migrates to `material_ui`; the sample app is the heaviest consumer and may need the bridge longest.
+1. Whether widgetbook 4 (still a beta on 2026-09-13) migrates to `material_ui`; the sample app is the heaviest consumer and may need the bridge longest. Answered: 4.0.0-beta.16 imports `material_ui`, and the sample moved to it on 2026-12-13 without the bridge.
 2. Whether `flutter_adaptive_cards_test_support` should export the bridge so consumer test suites can render our widgets without their own setup.
 3. Whether the `Theme.of(context)`-based fallbacks in `ThemeColorFallbacks` need a `material_ui`-specific path or the bridge covers them.

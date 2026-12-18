@@ -4,19 +4,26 @@
 
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
 /// Widgetbook page demonstrating the Teams `roundedCorners` property on
 /// Container, ColumnSet, Column, Table, and Image, with the radius driven by
 /// `HostConfig.cornerRadius`.
 ///
-/// Two knobs drive the demo:
-/// - `roundedCorners` (boolean) is patched into every element's JSON.
-/// - `cornerRadius` (double slider) is used to *construct* the [HostConfig]
-///   passed to [RawAdaptiveCard.fromMap], proving the radius comes from
-///   HostConfig rather than being hardcoded per element.
-class const RoundedCornersKnobsPage({super.key}) extends StatefulWidget {
+/// Two story args drive the demo:
+/// - [roundedCorners] is patched into every element's JSON.
+/// - [cornerRadius] is used to *construct* the [HostConfig] passed to
+///   [RawAdaptiveCard.fromMap], proving the radius comes from HostConfig
+///   rather than being hardcoded per element.
+class const RoundedCornersKnobsPage({
+  super.key,
+
+  /// Value patched into each element's `roundedCorners` property.
+  final bool roundedCorners = true,
+
+  /// `HostConfig.cornerRadius` used for the light and dark HostConfigs.
+  final double cornerRadius = 8,
+}) extends StatefulWidget {
   /// Creates the rounded-corners knobs demo page.
   this;
 
@@ -160,16 +167,8 @@ class _RoundedCornersKnobsPageState extends State<RoundedCornersKnobsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final rounded = context.knobs.boolean(
-      label: 'roundedCorners',
-      initialValue: true,
-    );
-    final radius = context.knobs.double.slider(
-      label: 'cornerRadius',
-      initialValue: 8,
-      min: 0,
-      max: 32,
-    );
+    final rounded = widget.roundedCorners;
+    final radius = widget.cornerRadius;
 
     return SelectionArea(
       child: SingleChildScrollView(

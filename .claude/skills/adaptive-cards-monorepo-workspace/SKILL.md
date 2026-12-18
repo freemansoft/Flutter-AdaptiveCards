@@ -186,10 +186,10 @@ flutter_adaptive_cards_host_fs ──► flutter_adaptive_cards_fs, http
 - **Not published** — **example / sample program** only; not described as package architecture in `docs/` (see [`documentation-scope.md`](../../../docs/documentation-scope.md)).
 - Uses [widgetbook.io](https://widgetbook.io) to catalog card element types and host-callback demos.
 - Overlay knob demos: [`docs/widgetbook-overlay-demos.md`](../../../docs/widgetbook-overlay-demos.md).
-- Use cases defined in `lib/adaptive_cards_use_cases.dart`.
+- widgetbook 4 stories: one component per `lib/stories/**/*.stories.dart` file (`Meta`, `ComponentMeta`, `_Story`/`_Args`); see [`widgetbook/README.md`](../../../widgetbook/README.md#how-the-catalog-is-organized-widgetbook-4).
 - Sample JSON lives under `lib/samples/`; **`AdaptiveCardsCanvas.asset`** loads paths from the Flutter asset bundle.
 - **New sample directories:** add a line under `flutter: assets:` in `widgetbook/pubspec.yaml` for every **new** folder under `lib/samples/` (for example `lib/samples/v1.4/`). Without this registration, asset loads fail at runtime even when the JSON file exists on disk.
-- Generated file: `lib/main.directories.g.dart` — re-generate with:
+- Generated files: a `*.stories.g.dart` part per stories file plus `lib/components.g.dart` — re-generate with:
   ```bash
   cd widgetbook
   fvm dart run build_runner build

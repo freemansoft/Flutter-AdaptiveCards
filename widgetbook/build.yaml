@@ -1,0 +1,8 @@
+# widgetbook 4 registers a `telemetry` builder that, on every non-CI
+# build_runner run, posts a usage report (hashed git user.email, first-commit
+# SHA, and the remote owner URL) to Mixpanel. This sample app opts out.
+targets:
+  $default:
+    builders:
+      widgetbook:telemetry:
+        enabled: false

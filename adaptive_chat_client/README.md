@@ -194,7 +194,7 @@ translated by the client.
   [`lib/l10n/app_es.arb`](lib/l10n/app_es.arb). Generated code (via
   `flutter pub get` / `flutter gen-l10n`, see [`l10n.yaml`](l10n.yaml)) lives
   in `lib/l10n/generated/` and is committed, matching this repo's convention
-  of committing generated Dart output (e.g. `widgetbook/lib/main.directories.g.dart`).
+  of committing generated Dart output (e.g. `widgetbook/lib/components.g.dart`).
 - `AdaptiveChatApp`'s `locale` parameter is a test seam (forces a locale
   instead of relying on the OS/test-runner default); the running app follows
   the device locale via `MaterialApp.supportedLocales`.

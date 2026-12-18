@@ -4,19 +4,17 @@ import 'dart:async';
 
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_workspace/overlay_demo_scaffold.dart';
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
-/// Keeps [TextBlockOverlayPage] mounted when knob query params change.
-///
-/// Widgetbook's workbench keys the use-case builder with `ValueKey(uri)`, so
-/// knob edits recreate that subtree; this key preserves card + document state.
-final textBlockOverlayPageKey = GlobalKey<State<TextBlockOverlayPage>>();
-
-/// Widgetbook page that applies knob-driven text to the `bodyText` element
+/// Widgetbook page that applies the [bodyText] arg to the `bodyText` element
 /// via [RawAdaptiveCardState.setText].
-class const TextBlockOverlayPage({super.key}) extends StatefulWidget {
+class const TextBlockOverlayPage({
+  super.key,
+
+  /// Text written into the `bodyText` TextBlock (a story arg).
+  final String bodyText = 'Initial body from card JSON.',
+}) extends StatefulWidget {
   @override
   State<TextBlockOverlayPage> createState() => _TextBlockOverlayPageState();
 }
@@ -62,11 +60,7 @@ class _TextBlockOverlayPageState extends State<TextBlockOverlayPage>
 
   @override
   Widget build(BuildContext context) {
-    final bodyText = context.knobs.string(
-      label: 'Body TextBlock text',
-      initialValue: 'Initial body from card JSON.',
-    );
-    _queueBodyOverlay(bodyText);
+    _queueBodyOverlay(widget.bodyText);
 
     return buildOverlayCard(registry: widgetbookCardTypeRegistry);
   }

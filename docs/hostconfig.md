@@ -226,7 +226,7 @@ Color **fallbacks** always follow the ambient `ThemeData` passed to `ThemeColorF
 
 Widgetbook sample pages use `HostConfigs()` (empty). Card surface color now follows:
 
-1. **Material Theme addon** → `Theme.of(context)` inside the use-case tree
+1. **Material Theme addon** → `Theme.of(context)` inside the story tree
 2. **`ThemeColorFallbacks`** → `colorScheme.surface` for the root card background
 
 The Widgetbook `appBuilder` must forward the Theme addon selection to `MaterialApp` (`theme`, `darkTheme`, `themeMode`) so app-level widgets and the card subtree share the same brightness. See `widgetbook/lib/main.dart` (`_widgetbookAppBuilder`).

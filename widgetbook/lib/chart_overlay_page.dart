@@ -4,7 +4,6 @@ import 'dart:async';
 
 import 'package:flutter_adaptive_charts_fs/flutter_adaptive_charts_fs.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_workspace/overlay_demo_scaffold.dart';
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
@@ -16,9 +15,18 @@ enum ChartOverlayTitlePreset {
 
 const _chartId = 'demoChart';
 
-final chartOverlayPageKey = GlobalKey<State<ChartOverlayPage>>();
+/// Widgetbook page that drives `demoChart` through the chart overlay
+/// extensions `patchChartProperties` and `setChartData`, using the
+/// [titlePreset] and [firstBarValue] args.
+class const ChartOverlayPage({
+  super.key,
 
-class const ChartOverlayPage({super.key}) extends StatefulWidget {
+  /// Title patch applied to the chart (a story arg).
+  final ChartOverlayTitlePreset titlePreset = ChartOverlayTitlePreset.baseline,
+
+  /// Value of the first (Category A) bar (a story arg).
+  final double firstBarValue = 10,
+}) extends StatefulWidget {
   @override
   State<ChartOverlayPage> createState() => _ChartOverlayPageState();
 }
@@ -94,22 +102,8 @@ class _ChartOverlayPageState extends State<ChartOverlayPage>
 
   @override
   Widget build(BuildContext context) {
-    final titlePreset = context.knobs.object.dropdown<ChartOverlayTitlePreset>(
-      label: 'Chart title preset',
-      options: ChartOverlayTitlePreset.values,
-      initialOption: ChartOverlayTitlePreset.baseline,
-      labelBuilder: (value) => switch (value) {
-        ChartOverlayTitlePreset.baseline => 'Baseline title',
-        ChartOverlayTitlePreset.updated => 'Updated title',
-        ChartOverlayTitlePreset.hidden => 'Empty title',
-      },
-    );
-    final firstBarValue = context.knobs.double.slider(
-      label: 'Category A bar value',
-      initialValue: 10,
-      min: 0,
-      max: 50,
-    );
+    final titlePreset = widget.titlePreset;
+    final firstBarValue = widget.firstBarValue;
 
     if (!_knobsInitialized) {
       _knobsInitialized = true;

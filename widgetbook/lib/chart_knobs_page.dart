@@ -1,4 +1,4 @@
-// Host-only demo: rebuilds card JSON from knobs to patch chart properties.
+// Host-only demo: rebuilds card JSON from story args to patch chart properties.
 
 import 'dart:async';
 import 'dart:convert';
@@ -6,59 +6,69 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
-/// Default knob values extracted from the first chart in a sample card.
-class const ChartKnobDefaults({
-  final String title = '',
-  final String xAxisTitle = '',
-  final String yAxisTitle = '',
-  final String subLabel = '',
-  final bool showBarValues = false,
-  final bool showLegend = false,
-  final bool showMinMax = true,
-  final String colorSet = 'default',
-  final double sampleValue = 50,
-  final double gaugeMin = 0,
-  final double gaugeMax = 100,
-  final double gaugeValue = 50,
-  final String valueFormat = 'Percentage',
-}) {
-  /// Creates defaults for Widgetbook chart property knobs.
-  this;
-}
+/// `colorSet` values offered by the chart knobs stories; `default` removes the
+/// property.
+const chartColorSetOptions = <String>[
+  'default',
+  'categorical',
+  'sequential',
+  'diverging',
+];
 
-/// Keeps knob-driven chart pages mounted when Widgetbook query params change.
-final chartKnobsPageKeys = <String, GlobalKey<State<ChartKnobsPage>>>{
-  'lib/samples/charts/chart_knobs_demo.json':
-      GlobalKey<State<ChartKnobsPage>>(),
-  'lib/samples/v1.6/chart_donut.json': GlobalKey<State<ChartKnobsPage>>(),
-  'lib/samples/v1.6/chart_pie.json': GlobalKey<State<ChartKnobsPage>>(),
-  'lib/samples/v1.6/chart_bar_vertical.json':
-      GlobalKey<State<ChartKnobsPage>>(),
-  'lib/samples/v1.6/chart_bar_horizontal.json':
-      GlobalKey<State<ChartKnobsPage>>(),
-  'lib/samples/v1.6/chart_bar_vertical_grouped.json':
-      GlobalKey<State<ChartKnobsPage>>(),
-  'lib/samples/v1.6/chart_bar_horizontal_stacked.json':
-      GlobalKey<State<ChartKnobsPage>>(),
-  'lib/samples/v1.6/chart_line.json': GlobalKey<State<ChartKnobsPage>>(),
-  'lib/samples/v1.6/chart_gauge.json': GlobalKey<State<ChartKnobsPage>>(),
-};
+/// `valueFormat` values offered for `Chart.Gauge`.
+const chartValueFormatOptions = <String>['Percentage', 'Fraction'];
 
-GlobalKey<State<ChartKnobsPage>> chartKnobsPageKeyFor(String assetPath) {
-  return chartKnobsPageKeys.putIfAbsent(
-    assetPath,
-    GlobalKey<State<ChartKnobsPage>>.new,
-  );
-}
-
-/// Widgetbook page that deep-clones base card JSON and patches chart elements.
+/// Widgetbook page that deep-clones base card JSON and patches every chart
+/// element from story args.
+///
+/// Each override is nullable: `null` keeps the sample's own value, so the
+/// first render matches the JSON. Which overrides apply depends on the chart
+/// type (axis titles on bar/line, gauge fields on `Chart.Gauge`).
 class const ChartKnobsPage({
   /// Asset path to the Adaptive Card JSON (Widgetbook bundle path).
   required final String assetPath,
   super.key,
+
+  /// Chart `title`; an empty string removes it.
+  final String? title,
+
+  /// `xAxisTitle` (bar and line charts).
+  final String? xAxisTitle,
+
+  /// `yAxisTitle` (bar and line charts).
+  final String? yAxisTitle,
+
+  /// Gauge `subLabel`.
+  final String? subLabel,
+
+  /// `showBarValues` (bar charts).
+  final bool? showBarValues,
+
+  /// `showLegend`.
+  final bool? showLegend,
+
+  /// Gauge `showMinMax`.
+  final bool? showMinMax,
+
+  /// `colorSet`, one of [chartColorSetOptions].
+  final String? colorSet,
+
+  /// Value of the first data point (bar, line, pie, donut).
+  final double? sampleValue,
+
+  /// Gauge `min`.
+  final double? gaugeMin,
+
+  /// Gauge `max`.
+  final double? gaugeMax,
+
+  /// Gauge `value`.
+  final double? gaugeValue,
+
+  /// Gauge `valueFormat`, one of [chartValueFormatOptions].
+  final String? valueFormat,
 }) extends StatefulWidget {
   /// Creates a chart knobs page for the sample at [assetPath].
   this;
@@ -71,7 +81,6 @@ class _ChartKnobsPageState extends State<ChartKnobsPage> {
   final GlobalKey<RawAdaptiveCardState> _cardKey = GlobalKey();
 
   Map<String, dynamic>? _baseCardMap;
-  ChartKnobDefaults? _defaults;
 
   @override
   void initState() {
@@ -85,77 +94,7 @@ class _ChartKnobsPageState extends State<ChartKnobsPage> {
     if (!mounted) {
       return;
     }
-    setState(() {
-      _baseCardMap = map;
-      _defaults = _extractDefaults(map);
-    });
-  }
-
-  ChartKnobDefaults _extractDefaults(Map<String, dynamic> root) {
-    final charts = _findCharts(root);
-    if (charts.isEmpty) {
-      return const ChartKnobDefaults();
-    }
-
-    final first = charts.first;
-    final type = first['type']?.toString() ?? '';
-
-    return ChartKnobDefaults(
-      title: first['title']?.toString() ?? '',
-      xAxisTitle: first['xAxisTitle']?.toString() ?? '',
-      yAxisTitle: first['yAxisTitle']?.toString() ?? '',
-      subLabel: first['subLabel']?.toString() ?? '',
-      showBarValues: first['showBarValues'] as bool? ?? false,
-      showLegend: first['showLegend'] as bool? ?? false,
-      showMinMax: first['showMinMax'] as bool? ?? true,
-      colorSet: first['colorSet']?.toString() ?? 'default',
-      sampleValue: _readSampleValue(first, type),
-      gaugeMin: (first['min'] as num?)?.toDouble() ?? 0,
-      gaugeMax: (first['max'] as num?)?.toDouble() ?? 100,
-      gaugeValue: (first['value'] as num?)?.toDouble() ?? 50,
-      valueFormat: first['valueFormat']?.toString() ?? 'Percentage',
-    );
-  }
-
-  double _readSampleValue(Map<String, dynamic> chart, String type) {
-    if (type == 'Chart.Gauge') {
-      return (chart['value'] as num?)?.toDouble() ?? 50;
-    }
-
-    final data = chart['data'];
-    if (data is! List || data.isEmpty) {
-      return 50;
-    }
-
-    final first = data.first;
-    if (first is! Map) {
-      return 50;
-    }
-
-    if (first['y'] is num) {
-      return (first['y'] as num).toDouble();
-    }
-    if (first['value'] is num) {
-      return (first['value'] as num).toDouble();
-    }
-
-    final values = first['values'];
-    if (values is List && values.isNotEmpty) {
-      final v0 = values.first;
-      if (v0 is Map && v0['y'] is num) {
-        return (v0['y'] as num).toDouble();
-      }
-    }
-
-    final nested = first['data'];
-    if (nested is List && nested.isNotEmpty) {
-      final d0 = nested.first;
-      if (d0 is Map && d0['value'] is num) {
-        return (d0['value'] as num).toDouble();
-      }
-    }
-
-    return 50;
+    setState(() => _baseCardMap = map);
   }
 
   List<Map<String, dynamic>> _findCharts(Map<String, dynamic> root) {
@@ -182,93 +121,60 @@ class _ChartKnobsPageState extends State<ChartKnobsPage> {
 
   bool _isBarChartType(String type) => type.contains('Bar');
 
-  Map<String, dynamic> _cloneAndPatchCharts({
-    required String title,
-    required String xAxisTitle,
-    required String yAxisTitle,
-    required String subLabel,
-    required bool showBarValues,
-    required bool showLegend,
-    required bool showMinMax,
-    required String colorSet,
-    required double sampleValue,
-    required double gaugeMin,
-    required double gaugeMax,
-    required double gaugeValue,
-    required String valueFormat,
-  }) {
+  bool _hasSampleValue(String type) =>
+      _isBarChartType(type) ||
+      const {'Chart.Line', 'Chart.Pie', 'Chart.Donut'}.contains(type);
+
+  Map<String, dynamic> _cloneAndPatchCharts() {
     final patched =
         jsonDecode(jsonEncode(_baseCardMap)) as Map<String, dynamic>;
     for (final chart in _findCharts(patched)) {
-      _patchChart(
-        chart,
-        title: title,
-        xAxisTitle: xAxisTitle,
-        yAxisTitle: yAxisTitle,
-        subLabel: subLabel,
-        showBarValues: showBarValues,
-        showLegend: showLegend,
-        showMinMax: showMinMax,
-        colorSet: colorSet,
-        sampleValue: sampleValue,
-        gaugeMin: gaugeMin,
-        gaugeMax: gaugeMax,
-        gaugeValue: gaugeValue,
-        valueFormat: valueFormat,
-      );
+      _patchCommon(chart);
+      final type = chart['type']?.toString() ?? '';
+      if (_isBarChartType(type) || type == 'Chart.Line') {
+        _patchAxes(chart, isBar: _isBarChartType(type));
+      } else if (type == 'Chart.Gauge') {
+        _patchGauge(chart);
+      }
+      final sampleValue = widget.sampleValue;
+      if (sampleValue != null && _hasSampleValue(type)) {
+        _patchSampleValue(chart, sampleValue);
+      }
     }
     return patched;
   }
 
-  void _patchChart(
-    Map<String, dynamic> chart, {
-    required String title,
-    required String xAxisTitle,
-    required String yAxisTitle,
-    required String subLabel,
-    required bool showBarValues,
-    required bool showLegend,
-    required bool showMinMax,
-    required String colorSet,
-    required double sampleValue,
-    required double gaugeMin,
-    required double gaugeMax,
-    required double gaugeValue,
-    required String valueFormat,
-  }) {
-    final type = chart['type']?.toString() ?? '';
+  void _patchCommon(Map<String, dynamic> chart) {
+    final title = widget.title;
+    if (title != null) {
+      title.isEmpty ? chart.remove('title') : chart['title'] = title;
+    }
+    final colorSet = widget.colorSet;
+    if (colorSet != null) {
+      colorSet == 'default'
+          ? chart.remove('colorSet')
+          : chart['colorSet'] = colorSet;
+    }
+    _putIfSet(chart, 'showLegend', widget.showLegend);
+  }
 
-    if (title.isEmpty) {
-      chart.remove('title');
-    } else {
-      chart['title'] = title;
-    }
-    chart['showLegend'] = showLegend;
-    if (colorSet == 'default') {
-      chart.remove('colorSet');
-    } else {
-      chart['colorSet'] = colorSet;
-    }
+  void _patchAxes(Map<String, dynamic> chart, {required bool isBar}) {
+    _putIfSet(chart, 'xAxisTitle', widget.xAxisTitle);
+    _putIfSet(chart, 'yAxisTitle', widget.yAxisTitle);
+    if (isBar) _putIfSet(chart, 'showBarValues', widget.showBarValues);
+  }
 
-    if (_isBarChartType(type)) {
-      chart['xAxisTitle'] = xAxisTitle;
-      chart['yAxisTitle'] = yAxisTitle;
-      chart['showBarValues'] = showBarValues;
-      _patchSampleValue(chart, sampleValue);
-    } else if (type == 'Chart.Line') {
-      chart['xAxisTitle'] = xAxisTitle;
-      chart['yAxisTitle'] = yAxisTitle;
-      _patchSampleValue(chart, sampleValue);
-    } else if (type == 'Chart.Pie' || type == 'Chart.Donut') {
-      _patchSampleValue(chart, sampleValue);
-    } else if (type == 'Chart.Gauge') {
-      chart['subLabel'] = subLabel;
-      chart['min'] = gaugeMin;
-      chart['max'] = gaugeMax;
-      chart['value'] = gaugeValue;
-      chart['valueFormat'] = valueFormat;
-      chart['showMinMax'] = showMinMax;
-    }
+  void _patchGauge(Map<String, dynamic> chart) {
+    _putIfSet(chart, 'subLabel', widget.subLabel);
+    _putIfSet(chart, 'min', widget.gaugeMin);
+    _putIfSet(chart, 'max', widget.gaugeMax);
+    _putIfSet(chart, 'value', widget.gaugeValue);
+    _putIfSet(chart, 'valueFormat', widget.valueFormat);
+    _putIfSet(chart, 'showMinMax', widget.showMinMax);
+  }
+
+  void _putIfSet(Map<String, dynamic> chart, String key, Object? value) {
+    if (value != null) chart[key] = value;
   }
 
   void _patchSampleValue(Map<String, dynamic> chart, double sampleValue) {
@@ -311,123 +217,16 @@ class _ChartKnobsPageState extends State<ChartKnobsPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Knobs must be read on every build before any early return so Widgetbook
-    // registers them (same pattern as TextBlockOverlayPage).
-    final defaults = _defaults ?? const ChartKnobDefaults();
-
-    final title = context.knobs.string(
-      label: 'title',
-      initialValue: defaults.title,
-    );
-    final xAxisTitle = context.knobs.string(
-      label: 'xAxisTitle',
-      initialValue: defaults.xAxisTitle.isNotEmpty
-          ? defaults.xAxisTitle
-          : 'Category',
-    );
-    final yAxisTitle = context.knobs.string(
-      label: 'yAxisTitle',
-      initialValue: defaults.yAxisTitle.isNotEmpty
-          ? defaults.yAxisTitle
-          : 'Value',
-    );
-    final subLabel = context.knobs.string(
-      label: 'subLabel',
-      initialValue: defaults.subLabel.isNotEmpty ? defaults.subLabel : 'Target',
-    );
-    final showBarValues = context.knobs.boolean(
-      label: 'showBarValues',
-      initialValue: defaults.showBarValues,
-    );
-    final showLegend = context.knobs.boolean(
-      label: 'showLegend',
-      initialValue: defaults.showLegend,
-    );
-    final showMinMax = context.knobs.boolean(
-      label: 'showMinMax',
-      initialValue: defaults.showMinMax,
-    );
-    const colorSetOptions = [
-      'default',
-      'categorical',
-      'sequential',
-      'diverging',
-    ];
-    final initialColorSet = colorSetOptions.contains(defaults.colorSet)
-        ? defaults.colorSet
-        : 'default';
-    final colorSet = context.knobs.object.dropdown<String>(
-      label: 'colorSet',
-      options: colorSetOptions,
-      initialOption: initialColorSet,
-      labelBuilder: (value) => value,
-    );
-    final sampleValue = context.knobs.double.slider(
-      label: 'sampleValue',
-      initialValue: defaults.sampleValue,
-      min: 0,
-      max: 400,
-      divisions: 80,
-    );
-    final gaugeMin = context.knobs.double.slider(
-      label: 'gaugeMin',
-      initialValue: defaults.gaugeMin,
-      min: 0,
-      max: 200,
-      divisions: 40,
-    );
-    final gaugeMax = context.knobs.double.slider(
-      label: 'gaugeMax',
-      initialValue: defaults.gaugeMax,
-      min: 1,
-      max: 400,
-      divisions: 80,
-    );
-    final gaugeValue = context.knobs.double.slider(
-      label: 'gaugeValue',
-      initialValue: defaults.gaugeValue,
-      min: gaugeMin,
-      max: gaugeMax,
-      divisions: 80,
-    );
-    const valueFormatOptions = ['Percentage', 'Fraction'];
-    final initialValueFormat = valueFormatOptions.contains(defaults.valueFormat)
-        ? defaults.valueFormat
-        : 'Percentage';
-    final valueFormat = context.knobs.object.dropdown<String>(
-      label: 'valueFormat',
-      options: valueFormatOptions,
-      initialOption: initialValueFormat,
-      labelBuilder: (value) => value,
-    );
-
-    final baseCardMap = _baseCardMap;
-    if (baseCardMap == null) {
+    if (_baseCardMap == null) {
       return const Center(child: CircularProgressIndicator());
     }
-
-    final cardMap = _cloneAndPatchCharts(
-      title: title,
-      xAxisTitle: xAxisTitle,
-      yAxisTitle: yAxisTitle,
-      subLabel: subLabel,
-      showBarValues: showBarValues,
-      showLegend: showLegend,
-      showMinMax: showMinMax,
-      colorSet: colorSet,
-      sampleValue: sampleValue,
-      gaugeMin: gaugeMin,
-      gaugeMax: gaugeMax,
-      gaugeValue: gaugeValue,
-      valueFormat: valueFormat,
-    );
 
     return SelectionArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(8),
         child: RawAdaptiveCard.fromMap(
           key: _cardKey,
-          map: cardMap,
+          map: _cloneAndPatchCharts(),
           cardTypeRegistry: widgetbookCardTypeRegistry,
           hostConfigs: HostConfigs(),
           showDebugJson: true,
