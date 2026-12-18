@@ -384,13 +384,13 @@ The implementation keeps **two parallel structures** for each `RawAdaptiveCard`:
 
 ### Parallel trees: widget tree and Riverpod state
 
-|                    | Widget tree                                                                                                                                                                                     | Riverpod / overlay state                                                                                                             |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| **Built from**     | `CardTypeRegistry.getElement` / `getAction` walks baseline JSON once per reload                                                                                                                 | `AdaptiveCardDocumentNotifier` indexes baseline into `nodesById`                                                                     |
-| **Structure**      | `AdaptiveCardElement` → `Form` → body/actions children                                                                                                                                          | `baseline` + sparse `overlaysById` / `actionOverlaysById`                                                                            |
-| **Runtime values** | `Consumer` inputs call `watchResolvedInput()`; visibility/text/choices listen on `resolvedElementProvider(id)`                                                                                  | Overlay patches merged in family providers                                                                                           |
-| **Scope**          | Outer `ProviderScope` on [`RawAdaptiveCard`](lib/src/flutter_raw_adaptive_card.dart); inner scope per [`AdaptiveCardElement`](lib/src/cards/adaptive_card_element.dart) for form + show-card UI | **One document per raw card** (ShowCard nested cards share it); `expandedShowCardIdProvider` is per inner `AdaptiveCardElement` only |
-| **Host entry**     | `InheritedAdaptiveCardHandlers` (`onSubmit`, `onChange`, …)                                                                                                                                     | `RawAdaptiveCardState` → `documentContainer` → notifier (`initInput`, `applyUpdates`, …)                                             |
+|                    | Widget tree                                                                                                                                                                                     | Riverpod / overlay state                                                                                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Built from**     | `CardTypeRegistry.getElement` / `getAction` walks baseline JSON once per reload                                                                                                                 | `AdaptiveCardDocumentNotifier` indexes baseline into `nodesById`                                                                                         |
+| **Structure**      | `AdaptiveCardElement` → `Form` → body/actions children                                                                                                                                          | `baseline` + sparse `overlaysById` / `actionOverlaysById`                                                                                                |
+| **Runtime values** | `Consumer` inputs call `watchResolvedInput()`; visibility/text/choices listen on `resolvedElementProvider(id)`                                                                                  | Overlay patches merged in family providers                                                                                                               |
+| **Scope**          | Outer `ProviderScope` on [`RawAdaptiveCard`](lib/src/flutter_raw_adaptive_card.dart); inner scope per [`AdaptiveCardElement`](lib/src/cards/adaptive_card_element.dart) for form + show-card UI | **One document per raw card** (ShowCard nested cards share it); `expandedShowCardIdProvider` is overridden per `AdaptiveCardElement` and per `ActionSet` |
+| **Host entry**     | `InheritedAdaptiveCardHandlers` (`onSubmit`, `onChange`, …)                                                                                                                                     | `RawAdaptiveCardState` → `documentContainer` → notifier (`initInput`, `applyUpdates`, …)                                                                 |
 
 ```mermaid
 flowchart TB
@@ -422,7 +422,7 @@ flowchart TB
     actOverlays["actionOverlaysById"]
     resolvedEl["resolvedElementProvider id"]
     resolvedAct["resolvedActionProvider id"]
-    showExpanded["expandedShowCardIdProvider per AdaptiveCardElement"]
+    showExpanded["expandedShowCardIdProvider per AdaptiveCardElement and ActionSet"]
     baselineProv --> docProv
     docProv --> nodesIdx
     docProv --> elemOverlays
@@ -440,7 +440,7 @@ flowchart TB
   ace -.->|"ShowCard body when expanded"| showExpanded
 ```
 
-**How they connect:** at build time, the registry instantiates widgets with a baseline `adaptiveMap` snapshot. At runtime, writes go to the notifier only; `resolvedElementProvider("email")` merges `nodesById["email"]` with `overlaysById["email"]`, and `Input.Text` rebuilds from that merged map. Show-card expand/collapse does not use overlays — it uses `expandedShowCardIdProvider` in the inner element scope while the expanded target remains another `AdaptiveCardElement` in the widget tree.
+**How they connect:** at build time, the registry instantiates widgets with a baseline `adaptiveMap` snapshot. At runtime, writes go to the notifier only; `resolvedElementProvider("email")` merges `nodesById["email"]` with `overlaysById["email"]`, and `Input.Text` rebuilds from that merged map. Show-card expand/collapse does not use overlays — it uses `expandedShowCardIdProvider` in the nearest action-strip scope (the `AdaptiveCardElement` for root `actions`, a `ShowCardScope` for each `ActionSet`) while the expanded target remains another `AdaptiveCardElement` in the widget tree.
 
 ### Host APIs, overlays, and Riverpod together
 

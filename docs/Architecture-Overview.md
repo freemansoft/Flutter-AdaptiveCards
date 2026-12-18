@@ -78,7 +78,11 @@ flowchart TB
   end
 
   subgraph elementScope["AdaptiveCardElement ProviderScope"]
-    SC["expandedShowCardIdProvider - ShowCard UI"]
+    SC["expandedShowCardIdProvider - root actions ShowCard UI"]
+  end
+
+  subgraph actionSetScope["ActionSet ShowCardScope"]
+    SCA["expandedShowCardIdProvider - ActionSet ShowCard UI"]
   end
 
   subgraph widthScope["LayoutBuilder nested ProviderScope"]
@@ -104,6 +108,7 @@ flowchart TB
   RACT -. "ref.watch by id" .-> AW
   RS -->|"initData, applyUpdates, collectInputValues"| DOC
   SC -. "expand or collapse" .-> AW
+  SCA -. "expand or collapse" .-> AW
   WB -. "targetWidth + Layout.Flow/AreaGrid" .-> WT
 ```
 
