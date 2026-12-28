@@ -423,21 +423,23 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
   }
 
   /// Cupertino-style date picker used on iOS and macOS.
+  ///
+  /// Returns null when the picker is dismissed without pressing OK.
   Future<DateTime?> datePickerCupertino(
     BuildContext context,
     DateTime? value,
     DateTime? min,
     DateTime? max,
-  ) async {
+  ) {
     final DateTime initialDate = value ?? DateTime.now();
-    DateTime? pickedDate = initialDate;
+    DateTime pickedDate = initialDate;
 
     // showCupertinoModalPopup is a built-in function of the cupertino library
-    await showCupertinoModalPopup<DateTime?>(
+    return showCupertinoModalPopup<DateTime>(
       context: context,
       useRootNavigator: false, // see if this fixes the pop
       //barrierColor: Theme.of(context).colorScheme.surfaceContainer,
-      builder: (_) => SizedBox(
+      builder: (popupContext) => SizedBox(
         height: 500,
         child: Column(
           children: [
@@ -452,16 +454,15 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
               ),
             ),
 
-            // Close the modal
+            // Pop with the popup's own context: the card may be gone by now.
             CupertinoButton(
               child: const Text('OK'),
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(popupContext, pickedDate),
             ),
           ],
         ),
       ),
     );
-    return pickedDate;
   }
 
   /// Material date picker for non-Apple platforms; null [min]/[max] means no bound in that direction.
@@ -496,12 +497,14 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
   }
 
   /// Cupertino-style time picker used on iOS and macOS.
+  ///
+  /// Returns null when the picker is dismissed without pressing OK.
   Future<TimeOfDay?> timePickerCupertino(
     BuildContext context,
     TimeOfDay? defaultTime,
     TimeOfDay? minimumTime,
     TimeOfDay? maximumTime,
-  ) async {
+  ) {
     final TimeOfDay initialTimeOfDay = defaultTime ?? TimeOfDay.now();
     // the picker requires a DateTime but won't be carried forward in the
     // results
@@ -537,13 +540,13 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
       return true;
     }());
 
-    TimeOfDay? pickedTimeOfDay = initialTimeOfDay;
+    TimeOfDay pickedTimeOfDay = initialTimeOfDay;
 
     // showCupertinoModalPopup is a built-in function of the cupertino library
-    await showCupertinoModalPopup<TimeOfDay?>(
+    return showCupertinoModalPopup<TimeOfDay>(
       context: context,
       useRootNavigator: false,
-      builder: (_) => SizedBox(
+      builder: (popupContext) => SizedBox(
         height: 500,
         child: Column(
           children: [
@@ -561,16 +564,15 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
               ),
             ),
 
-            // Close the modal
+            // Pop with the popup's own context: the card may be gone by now.
             CupertinoButton(
               child: const Text('OK'),
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(popupContext, pickedTimeOfDay),
             ),
           ],
         ),
       ),
     );
-    return pickedTimeOfDay;
   }
 
   /// Material time picker; [minTime]/[maxTime] are ignored on this platform.

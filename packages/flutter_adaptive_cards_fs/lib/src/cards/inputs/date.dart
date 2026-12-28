@@ -171,6 +171,8 @@ class AdaptiveDateInputState extends ConsumerState<AdaptiveDateInput>
                           min,
                           max,
                         );
+                    // The card may be gone by the time the picker closes.
+                    if (!context.mounted) return;
                     if (result != null) {
                       setState(() {
                         selectedDateTime = result;
