@@ -173,15 +173,26 @@ class AdaptiveDateInputState extends ConsumerState<AdaptiveDateInput>
                         );
                     // The card may be gone by the time the picker closes.
                     if (!context.mounted) return;
+                    // Null means the picker was cancelled, which changes
+                    // nothing.
                     if (result != null) {
-                      setState(() {
-                        selectedDateTime = result;
-                        controller.text = formatAdaptiveDateValue(result);
-                      });
-                      final formatted = formatAdaptiveDateValue(result);
-                      setDocumentInputValue(formatted);
-                      rawRootCardWidgetState.changeValue(id, formatted);
-                      notifyUserInputValueChanged(formatted, committed: true);
+                      // The pickers cannot apply a range whose min is after its
+                      // max, so check here. Both limits are allowed values.
+                      if ((min != null && result.isBefore(min!)) ||
+                          (max != null && result.isAfter(max!))) {
+                        rawRootCardWidgetState.showError(
+                          MaterialLocalizations.of(context).dateOutOfRangeLabel,
+                        );
+                      } else {
+                        setState(() {
+                          selectedDateTime = result;
+                          controller.text = formatAdaptiveDateValue(result);
+                        });
+                        final formatted = formatAdaptiveDateValue(result);
+                        setDocumentInputValue(formatted);
+                        rawRootCardWidgetState.changeValue(id, formatted);
+                        notifyUserInputValueChanged(formatted, committed: true);
+                      }
                     }
                   },
                 ),

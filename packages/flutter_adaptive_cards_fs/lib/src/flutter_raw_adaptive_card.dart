@@ -422,7 +422,32 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
     }
   }
 
-  /// Cupertino-style date picker used on iOS and macOS.
+  /// The dates a picker may offer and the one it opens on.
+  ///
+  /// The initial date is [value], or today without one, moved to the nearest
+  /// limit when it is out of range, because both platform pickers require it to
+  /// be in range. Limits are dropped when [min] is after [max], since no date
+  /// would satisfy them; the input still rejects the picked date.
+  ({DateTime initial, DateTime? min, DateTime? max}) _datePickerRange(
+    DateTime? value,
+    DateTime? min,
+    DateTime? max,
+  ) {
+    final initial = DateUtils.dateOnly(value ?? DateTime.now());
+    if (min != null && max != null && min.isAfter(max)) {
+      return (initial: initial, min: null, max: null);
+    }
+    if (min != null && initial.isBefore(min)) {
+      return (initial: min, min: min, max: max);
+    }
+    if (max != null && initial.isAfter(max)) {
+      return (initial: max, min: min, max: max);
+    }
+    return (initial: initial, min: min, max: max);
+  }
+
+  /// Cupertino-style date picker used on iOS and macOS; null [min]/[max] means
+  /// no bound in that direction.
   ///
   /// Returns null when the picker is dismissed without pressing OK.
   Future<DateTime?> datePickerCupertino(
@@ -431,8 +456,8 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
     DateTime? min,
     DateTime? max,
   ) {
-    final DateTime initialDate = value ?? DateTime.now();
-    DateTime pickedDate = initialDate;
+    final range = _datePickerRange(value, min, max);
+    DateTime pickedDate = range.initial;
 
     // showCupertinoModalPopup is a built-in function of the cupertino library
     return showCupertinoModalPopup<DateTime>(
@@ -447,7 +472,9 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
               height: 400,
               child: CupertinoDatePicker(
                 mode: CupertinoDatePickerMode.date,
-                initialDateTime: initialDate,
+                initialDateTime: range.initial,
+                minimumDate: range.min,
+                maximumDate: range.max,
                 onDateTimeChanged: (val) {
                   pickedDate = val;
                 },
@@ -472,12 +499,18 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
     DateTime? min,
     DateTime? max,
   ) {
-    final DateTime initialDate = value ?? DateTime.now();
+    final range = _datePickerRange(value, min, max);
+    final now = DateTime.now();
+    final initial = range.initial;
+    // Material needs both bounds. Measure a missing one from the initial date
+    // too, so that a date far from today still falls inside.
+    final earliest = initial.isBefore(now) ? initial : now;
+    final latest = initial.isAfter(now) ? initial : now;
     return showDatePicker(
       context: context,
-      initialDate: initialDate,
-      firstDate: min ?? DateTime.now().subtract(const Duration(days: 10000)),
-      lastDate: max ?? DateTime.now().add(const Duration(days: 10000)),
+      initialDate: initial,
+      firstDate: range.min ?? earliest.subtract(const Duration(days: 10000)),
+      lastDate: range.max ?? latest.add(const Duration(days: 10000)),
     );
   }
 
