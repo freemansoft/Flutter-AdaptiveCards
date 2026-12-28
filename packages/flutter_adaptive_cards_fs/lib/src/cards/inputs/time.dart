@@ -31,7 +31,7 @@ class AdaptiveTimeInputState extends ConsumerState<AdaptiveTimeInput>
         AdaptiveInputMixin,
         AdaptiveVisibilityMixin,
         ProviderScopeMixin {
-  /// Currently selected time, or null when cleared.
+  /// Currently selected time, or null when the input has no value.
   TimeOfDay? selectedTime;
 
   /// Minimum allowed time from `min` (`HH:mm`).
@@ -50,8 +50,7 @@ class AdaptiveTimeInputState extends ConsumerState<AdaptiveTimeInput>
 
     if (!_initialValueSynced) {
       _initialValueSynced = true;
-      selectedTime =
-          parseTime(readResolvedInput().valueAsString) ?? TimeOfDay.now();
+      selectedTime = parseTime(readResolvedInput().valueAsString);
     }
   }
 
@@ -73,6 +72,7 @@ class AdaptiveTimeInputState extends ConsumerState<AdaptiveTimeInput>
   Widget build(BuildContext context) {
     listenForResolvedValueChanges();
     final input = watchResolvedInput();
+    final emptyText = firstAuthoredText([input.placeholder, input.label]);
 
     return Visibility(
       visible: isVisible,
@@ -132,16 +132,21 @@ class AdaptiveTimeInputState extends ConsumerState<AdaptiveTimeInput>
                   }
                 },
                 child: ExcludeSemantics(
-                  // Without a distinct label the placeholder is already the
+                  // Without a distinct label the author's text is already the
                   // button's name; reading it here would announce it twice.
                   excluding:
                       selectedTime == null &&
-                      ((input.label ?? '').isEmpty ||
-                          input.label == input.placeholder),
+                      emptyText != null &&
+                      emptyText ==
+                          firstAuthoredText([input.label, input.placeholder]),
                   child: Text(
-                    selectedTime == null
-                        ? input.placeholder
-                        : selectedTime!.format(rawRootCardWidgetState.context),
+                    selectedTime?.format(rawRootCardWidgetState.context) ??
+                        emptyText ??
+                        // Without author text the button would be blank and
+                        // unnamed, so it borrows the time picker's title.
+                        MaterialLocalizations.of(
+                          context,
+                        ).timePickerDialHelpText,
                   ),
                 ),
               ),
