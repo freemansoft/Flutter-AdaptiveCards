@@ -31,6 +31,7 @@ This repository is **all Dart and Flutter** for executable programs, examples, a
 - **Semantic labels:** author text is the accessible name — use `altText` from card JSON for images, icons, and media. An **absent `altText` means decorative**: pass `null` so the element is excluded from the semantics tree; never substitute a placeholder.
 - **Inputs:** link the visible label to its control with `labelInputSemantics()` **and** wrap the visible label in `ExcludeSemantics` — both, or the name is announced twice.
 - **Widget keys:** use `generateAdaptiveWidgetKey()` and `generateWidgetKey()` — see [`docs/AdaptiveWidget-Key-Generation.md`](docs/AdaptiveWidget-Key-Generation.md) and [`docs/form-inputs.md`](docs/form-inputs.md).
+- **Regression tests:** a change to the accessible name, role, value, or tap-target size of an element, input, or action needs a test that fails without it. A new element, input, or action also needs a widgetbook sample card, because `widgetbook/test/sample_accessibility_test.dart` only checks cards that have one. Fix a library gap that scan finds; do not add it to `_knownGaps`.
 
 Full contract (live regions, heading levels, `tester.ensureSemantics()` testing, known gaps): **`adaptive-cards-accessibility`** skill.
 
@@ -156,6 +157,12 @@ When executing an implementation plan (`docs/superpowers/plans/`) or claiming wo
 fvm flutter analyze                                   # repo root
 cd packages/flutter_adaptive_cards_fs && fvm flutter test --exclude-tags=golden
 fvm dart run tool/coverage/check_coverage.dart        # repo root, after a --coverage run
+```
+
+If the change touches how an element, input, or action renders or is announced, also run the widgetbook suite, which scans every sample card for missing names and small tap targets:
+
+```bash
+cd widgetbook && fvm flutter test
 ```
 
 If the plan touched other packages, run their suites too. Directory and tagging details: **`adaptive-cards-monorepo-workspace`** and **`adaptive-cards-testing`**.

@@ -372,13 +372,15 @@ If the element reads runtime state via `resolvedElementProvider` (visibility, in
    });
    ```
 
-3. **Add a golden test** (see `adaptive-cards-testing` skill).
+3. **Add a semantics test** that opens `tester.ensureSemantics()` and asserts the element's accessible name, role, and value, or that a decorative element is absent from the semantics tree. Interactive elements also need a tap-target size check. Patterns: **`adaptive-cards-accessibility`**.
 
-4. **Run tests** from the package directory:
+4. **Add a golden test** (see `adaptive-cards-testing` skill). Goldens do not show accessibility regressions, so they do not replace step 3.
+
+5. **Run tests** from the package directory:
 
    ```bash
    cd packages/flutter_adaptive_cards_fs
    fvm flutter test
    ```
 
-5. **Optional Widgetbook demo:** add JSON under `widgetbook/lib/samples/`, register **new directories** in [`widgetbook/pubspec.yaml`](../../../widgetbook/pubspec.yaml) (`flutter: assets:`), add a `_Story` to the element's `widgetbook/lib/stories/**/*.stories.dart` file, and run `fvm dart run build_runner build` in `widgetbook/`. See [`widgetbook/README.md`](../../../widgetbook/README.md).
+6. **Add a widgetbook sample card:** add JSON under `widgetbook/lib/samples/`, register **new directories** in [`widgetbook/pubspec.yaml`](../../../widgetbook/pubspec.yaml) (`flutter: assets:`), add a `_Story` to the element's `widgetbook/lib/stories/**/*.stories.dart` file, and run `fvm dart run build_runner build` then `fvm flutter test` in `widgetbook/`. The sample is required: `widgetbook/test/sample_accessibility_test.dart` scans every sample card for missing names and small tap targets, and an element with no sample is not scanned. See [`widgetbook/README.md`](../../../widgetbook/README.md).
