@@ -102,13 +102,16 @@ class AdaptiveTimeInputState extends ConsumerState<AdaptiveTimeInput>
                         min,
                         max,
                       );
+                  // The card may be gone by the time the picker closes.
+                  if (!context.mounted) return;
                   if (result != null) {
-                    // this should take into account minutes too
-                    if (result.hour < min.hour && result.hour > max.hour) {
-                      // can't count on context in async
+                    // The Material picker cannot limit its choices, so check
+                    // the result here. Both limits are allowed values.
+                    if (result.isBefore(min) || result.isAfter(max)) {
                       rawRootCardWidgetState.showError(
-                        'Time ${result.hour} '
-                        'must be after ${min.hour} and before ${max.hour} ',
+                        'Time ${result.format(context)} must be between '
+                        '${min.format(context)} and '
+                        '${max.format(context)}',
                       );
                     } else {
                       setState(() {

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Require Dart SDK 3.14 and Flutter 3.50.3.
 - Fix `Action.ShowCard` inside an `ActionSet` element showing nothing when pressed. Only the card root rendered expanded cards, and only for its own `actions`. `ActionSet` now renders its expanded card below its buttons. `expandedShowCardIdProvider` is now overridden per `AdaptiveCardElement` (as documented) and per `ActionSet`; it was shared by the whole card, so expanding a ShowCard nested in an expanded card collapsed the outer card.
+- `Input.Time` rejects a picked time outside `min` and `max`. The check could never be true, so any time was accepted from the Material picker. It now includes minutes, treats both limits as allowed, and the error message shows full times instead of hours.
+- `Input.Time` ignores the picker's result when the card was removed while the picker was open. It previously threw `setState() called after dispose()`.
 - Import Material from `package:material_ui` instead of the deprecated `package:flutter/material.dart`. Host apps render cards under a `material_ui` `MaterialApp`. See the README section on `package:material_ui`.
 - Import Cupertino from `package:cupertino_ui`.
 - Require `flutter_markdown_plus` ^2.0.1 (was ^1.0.0). Version 1.x reads the SDK Material `Theme`, so under a dark `material_ui` `MaterialApp` markdown headings and list markers used the light theme's near-black text, and blockquotes had a light background behind light text. Version 2 reads the nearest `material_ui` theme.
