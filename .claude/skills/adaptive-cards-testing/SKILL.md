@@ -291,9 +291,9 @@ expect(container.read(resolvedElementProvider('myText'))?['value'], 'seeded');
 
 Baseline + overlay model: [`docs/reactive-riverpod.md`](../../../docs/reactive-riverpod.md#how-overlays-change-values-initialized-from-the-adaptive-map).
 
-### Widgetbook sample JSON (optional — not package tests)
+### Widgetbook sample JSON (not package tests)
 
-When adding an interactive demo under **`widgetbook/`** (sample program, not published package):
+A sample card is required for a new element, input, or action, and optional otherwise (see [Accessibility regression tests](#accessibility-regression-tests)). When adding one under **`widgetbook/`** (sample program, not published package):
 
 1. Register **new asset directories** in `widgetbook/pubspec.yaml` (`flutter: assets:`) — each folder path must be listed explicitly.
 2. Add a `_Story` in the matching `widgetbook/lib/stories/**/*.stories.dart` file (or a dedicated `*_page.dart` with its own stories file when host callbacks are required).
@@ -306,6 +306,17 @@ See [`widgetbook/README.md`](../../../widgetbook/README.md).
 ### Coverage gaps
 
 Per-field and per-type overlay coverage (what is tested vs missing) lives in the **element-registry** skill — [Overlay test coverage](../adaptive-cards-element-registry/SKILL.md#overlay-test-coverage). Use that matrix when adding a new overlay field or deciding whether a widget test is required for a specific `Input.*` / `Action.*` type.
+
+---
+
+## Accessibility regression tests
+
+Two layers, because each misses what the other catches:
+
+- **Semantics tests in the package** assert the exact name, role, value, or tap-target size of one element. Add one for any change to these. Patterns and the existing suites to extend: **`adaptive-cards-accessibility`**.
+- **The widgetbook sample scan** (`widgetbook/test/sample_accessibility_test.dart`) runs the `accessibility_tools` checkers over every sample card, at Android and macOS tap-target sizes. Run it with `cd widgetbook && fvm flutter test`. Its `_knownGaps` counts are for samples whose author data is missing, not for library gaps.
+
+The scan covers only the first render, so content that appears after an interaction (show-cards, dialogs, validation errors) needs its own semantics test. Neither layer checks color contrast.
 
 ---
 
