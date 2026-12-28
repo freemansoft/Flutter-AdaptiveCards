@@ -284,7 +284,13 @@ announces its name:
   displayed hint to `labelInputSemantics(hintText:)`, which uses it when there is
   no label. The text-field inputs also pass their `controller`, so a hint that
   Flutter is already announcing is not repeated. An input with neither `label` nor
-  `placeholder` stays unnamed; the library does not invent a name.
+  `placeholder` stays unnamed; the library does not invent a name. The exception
+  is `Input.Time`, described next.
+- **An empty `Input.Time` shows author text, not a time.** Until a time is picked,
+  the button shows `placeholder`, then `label`, and Submit sends no time. The
+  picker opens at the current time. A button with neither text would be blank, so
+  it shows Flutter's localized `MaterialLocalizations.timePickerDialHelpText`
+  ("Select time"), which is also its accessible name.
 - **`Input.Toggle` has two texts.** When a toggle has both, `label` is shown above
   the switch and `title` beside it, and both are announced. With only one of them,
   that text is shown beside the switch and names it.
