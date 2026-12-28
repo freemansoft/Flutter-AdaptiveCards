@@ -85,24 +85,32 @@ class AdaptiveCodeBlockState extends ConsumerState<AdaptiveCodeBlock>
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Line Numbers
-                SelectableText(
-                  lineNumbers.toString(),
-                  style: textStyle.copyWith(
-                    color:
-                        resolver.resolveContainerForegroundColor(
-                          style: 'default',
-                          isSubtle: true,
-                        ) ??
-                        Colors.grey,
+                // Line numbers are a visual aid, not part of the code.
+                ExcludeSemantics(
+                  child: SelectableText(
+                    lineNumbers.toString(),
+                    style: textStyle.copyWith(
+                      color:
+                          resolver.resolveContainerForegroundColor(
+                            style: 'default',
+                            isSubtle: true,
+                          ) ??
+                          Colors.grey,
+                    ),
+                    textAlign: TextAlign.right,
                   ),
-                  textAlign: TextAlign.right,
                 ),
                 const SizedBox(width: 12),
-                // Code
-                SelectableText(
-                  codeSnippet,
-                  style: textStyle,
+                // SelectableText announces itself as an unnamed read-only text
+                // field. Expose the code as plain text instead.
+                Semantics(
+                  container: true,
+                  excludeSemantics: true,
+                  label: codeSnippet,
+                  child: SelectableText(
+                    codeSnippet,
+                    style: textStyle,
+                  ),
                 ),
               ],
             ),

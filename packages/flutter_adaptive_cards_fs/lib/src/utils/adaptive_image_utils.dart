@@ -20,6 +20,9 @@ class AdaptiveImageUtils {
   /// When [uriPolicy] is non-null, network [url]s (non-`data:`) are validated
   /// first; a denied URL renders a broken-image placeholder instead of issuing
   /// a request, so untrusted cards cannot point images at private hosts.
+  ///
+  /// Pass the author's `altText` as [semanticsLabel]. Without one the image is
+  /// decorative and is left out of the semantics tree.
   static Widget getImage(
     String url, {
     double? width,
@@ -29,10 +32,10 @@ class AdaptiveImageUtils {
     String? semanticsLabel,
     AdaptiveUriPolicy? uriPolicy,
   }) {
-    // Pass the label through as-is. A null label (decorative / no altText)
-    // must stay null so Flutter excludes the image from the semantics tree,
-    // rather than announcing a placeholder string to screen readers.
-    final resolvedSemanticsLabel = semanticsLabel;
+    // Never substitute a placeholder string for a missing label. An image
+    // without one is decorative and must be excluded explicitly: a null label
+    // alone still leaves an unnamed image node in the semantics tree.
+    final isDecorative = semanticsLabel == null || semanticsLabel.isEmpty;
     final isDataUri = url.startsWith('data:image/') && url.contains('base64,');
     if (uriPolicy != null &&
         !isDataUri &&
@@ -41,7 +44,7 @@ class AdaptiveImageUtils {
         Icons.broken_image,
         size: width ?? height,
         color: color,
-        semanticLabel: resolvedSemanticsLabel,
+        semanticLabel: semanticsLabel,
       );
     }
     if (url.startsWith('data:image/') && url.contains('base64,')) {
@@ -52,7 +55,8 @@ class AdaptiveImageUtils {
         height: height,
         fit: fit,
         color: color,
-        semanticLabel: resolvedSemanticsLabel,
+        semanticLabel: semanticsLabel,
+        excludeFromSemantics: isDecorative,
       );
     }
 
@@ -65,12 +69,13 @@ class AdaptiveImageUtils {
         colorFilter: color != null
             ? ColorFilter.mode(color, BlendMode.srcIn)
             : null,
-        semanticsLabel: resolvedSemanticsLabel,
+        semanticsLabel: semanticsLabel,
+        excludeFromSemantics: isDecorative,
         errorBuilder: (context, error, stackTrace) => AdaptiveErrorPlaceholder(
           message: 'Failed to load image: $url',
           width: width,
           height: height,
-          semanticsLabel: resolvedSemanticsLabel,
+          semanticsLabel: semanticsLabel,
         ),
       );
     } else {
@@ -80,12 +85,13 @@ class AdaptiveImageUtils {
         height: height,
         fit: fit,
         color: color,
-        semanticLabel: resolvedSemanticsLabel,
+        semanticLabel: semanticsLabel,
+        excludeFromSemantics: isDecorative,
         errorBuilder: (context, error, stackTrace) => AdaptiveErrorPlaceholder(
           message: 'Failed to load image: $url',
           width: width,
           height: height,
-          semanticsLabel: resolvedSemanticsLabel,
+          semanticsLabel: semanticsLabel,
         ),
       );
     }

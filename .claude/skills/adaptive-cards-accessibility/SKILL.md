@@ -29,15 +29,17 @@ most common way to introduce a **double announcement**.
 When the author omits it, the element is **decorative** and must be *excluded*
 from the semantics tree.
 
-**Pass `null` through. Do not invent a fallback string.**
+**Pass `null` to `getImage`. Do not invent a fallback string.**
 
 ```dart
 // packages/flutter_adaptive_cards_fs/lib/src/utils/adaptive_image_utils.dart
 AdaptiveImageUtils.getImage(url, semanticsLabel: adaptiveMap['altText']?.toString());
 ```
 
-A `null` label makes Flutter drop the image from the semantics tree entirely,
-which is the correct behavior for decoration. A fallback like
+`getImage` sets `excludeFromSemantics` when the label is absent, which is the
+correct behavior for decoration. A `null` label alone is not enough: Flutter's
+`Image` still emits an unnamed `image` node, so a direct `Image.network` for
+decoration needs `excludeFromSemantics: true` too. A fallback like
 `'alt text not set'` or `'image'` is worse than nothing: it forces a screen
 reader to read noise on every decorative image. There is a regression test
 pinning this (`accessibility_semantics_test.dart` — *"Image without altText is
@@ -50,12 +52,15 @@ technology reads it as an unrelated node, so focusing the field announces the
 value with no idea what it is for. Two helpers in
 `packages/flutter_adaptive_cards_fs/lib/src/utils/utils.dart` fix this:
 
-- **`inputSemanticsLabel({label, isRequired})`** — builds the spoken name and
-  appends `", required"`. The visible label marks required fields with a `*`
+- **`inputSemanticsLabel({label, hintText, isRequired})`** — builds the spoken
+  name from the label, or from the author's `placeholder` (`hintText`) when there
+  is no label, and appends `", required"`. Returns `null` when both are absent. The visible label marks required fields with a `*`
   glyph, which screen readers do not reliably convey.
-- **`labelInputSemantics({field, label, isRequired})`** — wraps the control in
-  `MergeSemantics(Semantics(label: ...))` so the label and the field's own value
-  are announced as one node. Returns `field` unchanged when there is no label.
+- **`labelInputSemantics({field, label, hintText, isRequired, controller})`** —
+  wraps the control in `MergeSemantics(Semantics(label: ...))` so the name and the
+  field's own value are announced as one node. Returns `field` unchanged when there
+  is no author text. Pass the hint the field displays as `hintText`, and the text
+  field's `controller`, so the hint is not announced twice while it is showing.
 
 The **visible** label must then be wrapped in `ExcludeSemantics`, or the name is
 announced twice. The pair is load-bearing — always apply both:
@@ -63,8 +68,20 @@ announced twice. The pair is load-bearing — always apply both:
 ```dart
 // see text.dart, number.dart, date.dart, time.dart for the canonical shape
 ExcludeSemantics(child: loadLabel(context: context, label: label, isRequired: isRequired)),
-labelInputSemantics(field: myTextField, label: label, isRequired: isRequired),
+labelInputSemantics(
+  field: myTextField,
+  label: label,
+  hintText: input.placeholder,
+  isRequired: isRequired,
+  controller: controller,
+),
 ```
+
+**Fallback chains use `firstAuthoredText([...])`, not `??`.** Card JSON can carry
+an attribute as `""`, which `??` accepts and then announces nothing.
+
+**An icon beside its own text stays unnamed.** Naming the icon with the button's
+`title` or the badge's `text` announces that text twice.
 
 ### 3. Validation errors are live regions
 
@@ -158,6 +175,15 @@ Existing suites to extend rather than duplicate:
 - `test/accessibility_semantics_test.dart` — decorative images, `selectAction`
   button naming, rating values, carousel dots.
 - `test/input_label_semantics_test.dart` — label + required, no double-read.
+- `test/input_placeholder_semantics_test.dart` — `placeholder` as the fallback
+  name, empty and filled.
+- `test/label_fallback_semantics_test.dart` — absent or empty attributes, and text
+  shown in two places being announced once.
+- `test/elements/carousel_dots_tap_area_test.dart`,
+  `test/inputs/input_height_test.dart` — tap-target sizes per platform.
+- `widgetbook/test/sample_accessibility_test.dart` — runs the `accessibility_tools`
+  checkers over the first render of every widgetbook sample card. Its `_knownGaps`
+  table lists samples whose author data is missing; do not add a library gap to it.
 - `test/input_error_and_progress_a11y_test.dart` — live regions, progress.
 - `test/textblock_heading_and_factset_semantics_test.dart` — heading roles.
 - `test/inputs/choice_set_filtered_semantics_test.dart` — filtered choice sets.
@@ -183,7 +209,15 @@ fixing the one you are already touching.
   correctly-unlabeled decorative icon, but `title` and `description` are separate
   `Text` nodes inside it. Verify they merge into one announcement; if they read as
   two nodes, wrap in `MergeSemantics`.
-- **`CodeBlock`** — plain `Text`; `language` is parsed but never announced.
+- **`CodeBlock`** — the code is exposed as plain text and the line numbers are
+  excluded; `language` is parsed but never announced.
+
+- **Hardcoded English names** — `Input.Rating` announces "Rating", and
+  `Accordion` / `TabSet` show "Untitled" / "Tab" for a missing `title`. These wait
+  for `AdaptiveStrings`; see **`adaptive-cards-localization`**.
+- **Failed decorative images** — the error placeholder announces its message,
+  including the URL, even when the image has no `altText`.
+- **Choice picker search field** — fixed 40 high, below the 48 mobile tap target.
 
 `Accordion` (`ExpansionTile`) and `TabSet` (`TabBar`/`Tab`) inherit Material's
 built-in expand/collapse and tab semantics, so they are **not** gaps — do not

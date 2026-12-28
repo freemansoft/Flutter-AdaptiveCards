@@ -22,6 +22,7 @@ The app runs [widgetbook 4](https://pub.dev/packages/widgetbook) (`runWidgetbook
 - `[Components]/Actions` has one component per action type (**Action.OpenUrl**, **Action.Submit**, **Action.Http**, …), and `[Components]/Charts` has one component per chart type (**Donut**, **Pie**, **Bar Vertical**, …) beside **Chart overlay**.
 - Each component's **Docs** page is widgetbook 4's default (`defaultDocsBuilder`): the component name, the widget's doc comment, and every story rendered in turn.
 - Two components with the same name and path collide in the navigation tree and the second one's stories disappear. [`test/catalog_test.dart`](test/catalog_test.dart) checks for that, the story count, and that every local sample path exists.
+- [`test/sample_accessibility_test.dart`](test/sample_accessibility_test.dart) runs the `accessibility_tools` checkers over every sample card. A new sample needs a `label` or `placeholder` on inputs, `altText` on tappable images and media, and a `title` on a `selectAction` without text.
 - Knob and overlay pages keep their `State` across arg edits through `_Defaults(setup: keepStateAcrossArgChanges)` ([`lib/stories/story_setup.dart`](lib/stories/story_setup.dart)); see [`docs/widgetbook-overlay-demos.md`](../docs/widgetbook-overlay-demos.md).
 - [`build.yaml`](build.yaml) disables widgetbook's `telemetry` builder, which otherwise posts a usage report (hashed git email, first-commit SHA, remote owner URL) on each non-CI `build_runner` run.
 

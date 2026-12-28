@@ -134,8 +134,10 @@ class AdaptiveTappableState()
 
     final selectAction = adaptiveMap['selectAction'];
     final String? label = selectAction is Map
-        ? (selectAction['title'] as String?) ??
-              (selectAction['tooltip'] as String?)
+        ? firstAuthoredText([
+            selectAction['title'] as String?,
+            selectAction['tooltip'] as String?,
+          ])
         : null;
 
     // Expose the tap target as a button with an accessible name so screen

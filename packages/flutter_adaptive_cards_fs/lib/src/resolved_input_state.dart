@@ -27,6 +27,9 @@ class const ResolvedInputState(
   /// Resolved `"style"` (overlay or baseline), lowercased; `null` when absent.
   String? get style => (map['style'] as String?)?.toLowerCase();
 
+  /// Resolved `"placeholder"` as authored, without the label fallback.
+  String? get authoredPlaceholder => map['placeholder'] as String?;
+
   /// Resolved placeholder (explicit placeholder or label fallback).
   String get placeholder => effectivePlaceholder(map);
 

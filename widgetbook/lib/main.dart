@@ -51,7 +51,10 @@ final Config widgetbookConfig = Config(
     _materialThemeAddon,
     BuilderAddon(
       name: 'Accessibility',
-      builder: (context, child) => AccessibilityTools(child: child),
+      // The default level prints a how-to guide for every issue each time the
+      // issue list changes.
+      builder: (context, child) =>
+          AccessibilityTools(logLevel: LogLevel.warning, child: child),
     ),
     AlignmentAddon(),
   ],
