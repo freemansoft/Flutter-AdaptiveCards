@@ -45,6 +45,40 @@ void main() {
     },
   );
 
+  testWidgets('images without altText are left out of the semantics tree', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+
+    await tester.pumpWidget(
+      buildCard({
+        'type': 'AdaptiveCard',
+        'version': '1.0',
+        'backgroundImage': 'https://example.com/card.png',
+        'body': [
+          {'type': 'Image', 'url': 'https://example.com/pic.png'},
+          {'type': 'Image', 'url': 'https://example.com/pic.svg'},
+          {
+            'type': 'Image',
+            'url':
+                'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1'
+                'HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+          },
+        ],
+      }),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Image), findsWidgets);
+    expect(
+      find.semantics.byPredicate(
+        (node) => node.getSemanticsData().flagsCollection.isImage,
+      ),
+      findsNothing,
+    );
+    handle.dispose();
+  });
+
   testWidgets('Image with altText exposes it as a semantics label', (
     tester,
   ) async {

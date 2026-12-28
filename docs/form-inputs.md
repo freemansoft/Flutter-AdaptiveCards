@@ -273,10 +273,30 @@ announces its name:
   `MergeSemantics` + `Semantics(label:)`) and exclude the visible label from the
   semantics tree with `ExcludeSemantics`. `Input.Time` (a picker button that
   previously had **no** label at all) now renders `loadLabel` and merges it onto
-  the button. `Input.Toggle`, `Input.Rating`, and `Input.ChoiceSet` already
-  merge their label onto the control. The helpers live in
+  the button. A compact or filtered `Input.ChoiceSet` uses the same helper.
+  `Input.Rating` merges its label onto the control. The helpers live in
   [`utils.dart`](../packages/flutter_adaptive_cards_fs/lib/src/utils/utils.dart)
   (`inputSemanticsLabel`, `labelInputSemantics`).
+- **`placeholder` is the fallback name.** Flutter announces a field's hint only
+  while the field is empty, so an input with a `placeholder` and no `label` would
+  lose its name once it holds a value. `Input.Text`, `Input.Number`,
+  `Input.Date`, `Input.Time`, and compact or filtered `Input.ChoiceSet` pass the
+  displayed hint to `labelInputSemantics(hintText:)`, which uses it when there is
+  no label. The text-field inputs also pass their `controller`, so a hint that
+  Flutter is already announcing is not repeated. An input with neither `label` nor
+  `placeholder` stays unnamed; the library does not invent a name.
+- **`Input.Toggle` has two texts.** When a toggle has both, `label` is shown above
+  the switch and `title` beside it, and both are announced. With only one of them,
+  that text is shown beside the switch and names it.
+- **Expanded `Input.ChoiceSet` names the group.** The group takes its name from
+  `label`, then `placeholder`, plus the required state. Each option keeps its own
+  title.
+- **Empty strings count as absent.** Fallbacks use `firstAuthoredText`, so
+  `"label": ""` moves on to the next attribute.
+- **Tap targets follow the platform.** `Input.Text`, `Input.Number`,
+  `Input.Date`, and filtered `Input.ChoiceSet` are 48 high on Android, iOS, and
+  Fuchsia, and 40 on desktop platforms (`inputFieldHeight`). The platform comes
+  from `Theme.of(context).platform`.
 - **Required state is spoken.** The visible label marks required fields only
   with a `*` glyph. `inputSemanticsLabel` appends `", required"` to the spoken
   name so assistive technology conveys it explicitly.

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_adaptive_cards_fs/src/adaptive_mixins.dart';
@@ -56,6 +57,9 @@ class AdaptiveCarouselState extends ConsumerState<AdaptiveCarousel>
 
   /// Fallback height used before the pages have been measured.
   static const double _fallbackHeight = 400;
+
+  /// Smallest comfortable tap target for a mouse or trackpad.
+  static const double _desktopTapTarget = 28;
 
   /// Measured natural height of each page, keyed by page index.
   final Map<int, double> _pageHeights = <int, double>{};
@@ -192,7 +196,7 @@ class AdaptiveCarouselState extends ConsumerState<AdaptiveCarousel>
                     },
                   ),
                 ),
-                const SizedBox(height: 8),
+                // No gap: the dots' tap targets already pad them.
                 _buildControls(styleResolver),
               ],
             );
@@ -228,33 +232,50 @@ class AdaptiveCarouselState extends ConsumerState<AdaptiveCarousel>
     // "The control has a smal circular button for each each CarouselPage... The
     // current page will be bar the same width as 3 of the non selected page
     // dots."
+    final double tapTarget = isTouchPlatform(context)
+        ? kMinInteractiveDimension
+        : _desktopTapTarget;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(pages.length, (index) {
         final bool isSelected = index == _currentIndex;
-        return Semantics(
-          button: true,
-          selected: isSelected,
-          label: 'Go to slide ${index + 1}',
-          child: GestureDetector(
-            onTap: () => _goToPage(index),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: isSelected ? 24.0 : 8.0, // Bar width vs Dot width
-              height: 8,
-              decoration: BoxDecoration(
-                color: _currentIndex == index
-                    ? resolver.resolveContainerForegroundColor(
-                            style: 'default',
-                          ) ??
-                          Colors.black
-                    : resolver.resolveContainerForegroundColor(
-                            style: 'default',
-                            isSubtle: true,
-                          ) ??
-                          Colors.grey.withAlpha(128),
-                borderRadius: BorderRadius.circular(4), // Fully rounded
+        // Flexible lets the tap targets narrow when the pages do not all fit
+        // at full width; the bar gets twice the share so it stays full size.
+        return Flexible(
+          flex: isSelected ? 2 : 1,
+          child: Semantics(
+            button: true,
+            selected: isSelected,
+            label: 'Go to slide ${index + 1}',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _goToPage(index),
+              child: SizedBox(
+                // The bar and its margins are 32 wide, more than a desktop
+                // target.
+                width: isSelected ? math.max(tapTarget, 32) : tapTarget,
+                height: tapTarget,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: isSelected ? 24.0 : 8.0, // Bar width vs Dot width
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: _currentIndex == index
+                          ? resolver.resolveContainerForegroundColor(
+                                  style: 'default',
+                                ) ??
+                                Colors.black
+                          : resolver.resolveContainerForegroundColor(
+                                  style: 'default',
+                                  isSubtle: true,
+                                ) ??
+                                Colors.grey.withAlpha(128),
+                      borderRadius: BorderRadius.circular(4), // Fully rounded
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

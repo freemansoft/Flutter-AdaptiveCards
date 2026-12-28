@@ -69,11 +69,11 @@ class AdaptiveBadgeState extends ConsumerState<AdaptiveBadge>
 
     Widget? iconWidget;
     if (iconUrl != null) {
+      // Unnamed: the badge text beside it is already announced.
       iconWidget = AdaptiveImageUtils.getImage(
         iconUrl,
         height: 16,
         width: 16,
-        semanticsLabel: text,
       );
     }
 

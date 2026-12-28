@@ -157,7 +157,7 @@ class AdaptiveTextInputState extends ConsumerState<AdaptiveTextInput>
     final effectiveMaxLength = maxLength;
 
     final fieldBox = SizedBox(
-      height: 40,
+      height: inputFieldHeight(context),
       child: CallbackShortcuts(
         bindings: {
           const SingleActivator(LogicalKeyboardKey.enter, control: true):
@@ -257,6 +257,8 @@ class AdaptiveTextInputState extends ConsumerState<AdaptiveTextInput>
 
     final labeledField = labelInputSemantics(
       label: input.label,
+      hintText: input.placeholder,
+      controller: controller,
       isRequired: input.isRequired,
       field: fieldBox,
     );
