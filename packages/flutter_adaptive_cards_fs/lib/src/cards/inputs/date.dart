@@ -112,10 +112,12 @@ class AdaptiveDateInputState extends ConsumerState<AdaptiveDateInput>
             ),
             labelInputSemantics(
               label: input.label,
+              hintText: input.placeholder,
+              controller: controller,
               isRequired: input.isRequired,
               field: SizedBox(
                 width: double.infinity,
-                height: 40,
+                height: inputFieldHeight(context),
                 child: TextFormField(
                   key: generateWidgetKey(adaptiveMap),
                   readOnly: true,

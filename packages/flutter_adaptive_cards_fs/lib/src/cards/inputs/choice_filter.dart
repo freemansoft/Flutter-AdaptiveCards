@@ -74,6 +74,7 @@ class ChoiceFilterState extends State<ChoiceFilter> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = MaterialLocalizations.of(context);
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
@@ -88,31 +89,36 @@ class ChoiceFilterState extends State<ChoiceFilter> {
               return Row(
                 children: [
                   Expanded(
-                    child: TextFormField(
-                      key: generateWidgetKeyFromId(_baseKey),
-                      autofocus: true,
-                      style: const TextStyle(),
-                      controller: _searchController,
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(4),
+                    child: labelInputSemantics(
+                      // Flutter's own translated string; the library adds none.
+                      label: strings.searchFieldLabel,
+                      field: TextFormField(
+                        key: generateWidgetKeyFromId(_baseKey),
+                        autofocus: true,
+                        style: const TextStyle(),
+                        controller: _searchController,
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                            horizontal: 8,
+                          ),
+                          enabledBorder: const OutlineInputBorder(
+                            borderSide: BorderSide(),
+                          ),
+                          filled: true,
+                          prefixIcon: const Icon(Icons.search),
                         ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 8,
-                          horizontal: 8,
-                        ),
-                        enabledBorder: const OutlineInputBorder(
-                          borderSide: BorderSide(),
-                        ),
-                        filled: true,
-                        prefixIcon: const Icon(Icons.search),
+                        onChanged: onSearchTextChanged,
                       ),
-                      onChanged: onSearchTextChanged,
                     ),
                   ),
                   if (_searchController.text.isNotEmpty)
                     IconButton(
                       icon: const Icon(Icons.cancel),
+                      tooltip: strings.clearButtonTooltip,
                       onPressed: () {
                         _searchController.clear();
                         unawaited(onSearchTextChanged(''));

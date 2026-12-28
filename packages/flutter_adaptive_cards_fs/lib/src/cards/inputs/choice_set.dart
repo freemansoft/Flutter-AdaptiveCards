@@ -242,7 +242,7 @@ class AdaptiveChoiceSetState extends ConsumerState<AdaptiveChoiceSet>
       if (isMultiSelect) {
         widget = _buildExpandedMultiSelect(choices);
       } else {
-        widget = _buildCompact(choices);
+        widget = _buildCompact(input, choices);
       }
     } else {
       if (isMultiSelect) {
@@ -264,24 +264,39 @@ class AdaptiveChoiceSetState extends ConsumerState<AdaptiveChoiceSet>
     );
 
     // Associate the input label with the control for screen readers. A single
-    // control (compact dropdown, filtered field) merges label + field into one
-    // node so focusing the field announces its name. Expanded choice lists have
-    // multiple option controls that must stay individually focusable, so the
-    // label is exposed as a group name instead of merged.
+    // control (compact dropdown, filtered field) merges its name + field into
+    // one node so focusing the field announces its name. Expanded choice lists
+    // have multiple option controls that must stay individually focusable, so
+    // the label is exposed as a group name instead of merged.
     // Inner columns keep the original outer Column's default cross-axis
     // alignment (center) so wrapping the control for semantics does not shift
     // layout; only the semantics tree changes.
     final bool singleControl = isFiltered || (isCompact && !isMultiSelect);
     final Widget labeledControl = singleControl
         ? MergeSemantics(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [labelWidget, widget],
+            child: labelInputSemantics(
+              label: input.label,
+              hintText: isFiltered
+                  ? input.placeholder
+                  : input.authoredPlaceholder,
+              isRequired: input.isRequired,
+              controller: controller,
+              field: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ExcludeSemantics(child: labelWidget),
+                  widget,
+                ],
+              ),
             ),
           )
         : Semantics(
             container: true,
-            label: input.label,
+            label: inputSemanticsLabel(
+              label: input.label,
+              hintText: input.authoredPlaceholder,
+              isRequired: input.isRequired,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -310,7 +325,7 @@ class AdaptiveChoiceSetState extends ConsumerState<AdaptiveChoiceSet>
   ) {
     return SizedBox(
       width: double.infinity,
-      height: 40,
+      height: inputFieldHeight(context),
       child: TextFormField(
         key: generateWidgetKey(adaptiveMap),
         readOnly: true,
@@ -369,7 +384,7 @@ class AdaptiveChoiceSetState extends ConsumerState<AdaptiveChoiceSet>
   /// we cannot rely on `initialSelection` alone because [DropdownMenu] does not
   /// clear the field when the selection resets to a value absent from the
   /// entries.
-  Widget _buildCompact(List<Choice> choices) {
+  Widget _buildCompact(ResolvedInputState input, List<Choice> choices) {
     // `inputs.choiceSet` HostConfig (non-standard); defaults reproduce the
     // dropdown's prior hardcoded behavior. See docs/hostconfig.md.
     final choiceSetConfig =
@@ -378,6 +393,9 @@ class AdaptiveChoiceSetState extends ConsumerState<AdaptiveChoiceSet>
     return DropdownMenu<String>(
       key: generateWidgetKey(adaptiveMap),
       controller: controller,
+      // Not `input.placeholder`: its label fallback would draw the label inside
+      // the dropdown as well as above it.
+      hintText: input.authoredPlaceholder,
       initialSelection: _singleChoiceValueFor(choices),
       // `enableSearch` (default true) makes typing *jump to / highlight* the
       // matching entry while keeping the full list visible — the closest analog

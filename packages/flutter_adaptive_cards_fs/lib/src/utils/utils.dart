@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -216,48 +217,166 @@ String parseTextString(String text, {String? locale}) {
   });
 }
 
-/// Builds the spoken accessibility name for an input by combining the author
-/// [label] with a "required" hint.
+/// Builds the spoken accessibility name for an input from author text.
 ///
-/// The visible label marks required fields only with a `*` glyph, which screen
-/// readers do not reliably convey; appending "required" gives assistive
-/// technology an explicit signal. Returns `null` when there is no author label
-/// to announce, so callers can leave the control's intrinsic semantics intact.
-String? inputSemanticsLabel({String? label, bool isRequired = false}) {
-  if (label == null || label.isEmpty) {
+/// The name is the author [label], or [hintText] (the author's `placeholder`)
+/// when there is no label. The visible label marks required fields only with a
+/// `*` glyph, which screen readers do not reliably convey; appending "required"
+/// gives assistive technology an explicit signal. Returns `null` when the
+/// author supplied neither, so callers never announce an invented name.
+String? inputSemanticsLabel({
+  String? label,
+  String? hintText,
+  bool isRequired = false,
+}) {
+  final String? name = firstAuthoredText([label, hintText]);
+  if (name == null) {
     return null;
   }
-  return isRequired ? '$label, required' : label;
+  return isRequired ? '$name, required' : name;
 }
 
-/// Associates an input [field] with its author [label] for screen readers.
+/// Returns the first of [texts] the author filled in, or `null` if none.
 ///
-/// Focusing the returned control announces the label (and required state)
+/// Card JSON can carry an attribute as an empty string, which has nothing to
+/// show or announce. `??` would stop there; this moves on to the next fallback.
+String? firstAuthoredText(Iterable<String?> texts) {
+  for (final text in texts) {
+    if (text != null && text.isNotEmpty) return text;
+  }
+  return null;
+}
+
+/// Names an input [field] for screen readers from its author text.
+///
+/// Focusing the returned control announces the name (and required state)
 /// merged with the field's own value, because the visible label built by
 /// [loadLabel] is a sibling widget that assistive technology otherwise reads as
 /// a separate, unlinked node. Callers should wrap that visible label in
-/// [ExcludeSemantics] to avoid a duplicate announcement. When there is no
-/// author label the [field] is returned unchanged. Layout is unaffected — only
-/// the semantics tree changes.
+/// [ExcludeSemantics] to avoid a duplicate announcement. Layout is unaffected —
+/// only the semantics tree changes.
+///
+/// Pass the hint the field displays as [hintText] so an input without a [label]
+/// keeps a name once it holds a value: Flutter announces a hint only while the
+/// field is empty. Pass the field's text [controller] along with it, so that a
+/// hint which is already being announced is not announced a second time.
+///
+/// When the author supplied neither text the [field] is returned unchanged.
 Widget labelInputSemantics({
   required Widget field,
   String? label,
+  String? hintText,
   bool isRequired = false,
+  TextEditingController? controller,
 }) {
-  final String? semanticsLabel = inputSemanticsLabel(
+  final String? name = inputSemanticsLabel(
     label: label,
+    hintText: hintText,
     isRequired: isRequired,
   );
-  if (semanticsLabel == null) {
+  if (name == null) {
     return field;
   }
-  return MergeSemantics(
-    child: Semantics(
-      label: semanticsLabel,
-      child: field,
-    ),
+  final bool hintIsName = hintText == firstAuthoredText([label, hintText]);
+  if (controller == null || !hintIsName) {
+    return _namedInput(name: name, field: field);
+  }
+  return _HintNamedInput(
+    name: name,
+    nameBesideHint: isRequired ? 'required' : null,
+    controller: controller,
+    field: field,
   );
 }
+
+Widget _namedInput({required String? name, required Widget field}) =>
+    MergeSemantics(
+      child: Semantics(label: name, child: field),
+    );
+
+/// Names a [field] whose visible hint is the same text as its name.
+class const _HintNamedInput({
+  /// Full name, announced while the field holds text.
+  required final String name,
+
+  /// Remainder of the name to announce while the hint supplies the rest.
+  required final String? nameBesideHint,
+
+  /// Text of the field; the hint shows while it is empty.
+  required final TextEditingController controller,
+
+  /// The input control.
+  required final Widget field,
+}) extends StatefulWidget {
+  @override
+  State<_HintNamedInput> createState() => _HintNamedInputState();
+}
+
+class _HintNamedInputState extends State<_HintNamedInput> {
+  late bool _isHintShowing = widget.controller.text.isEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onTextChanged);
+  }
+
+  @override
+  void didUpdateWidget(_HintNamedInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onTextChanged);
+      widget.controller.addListener(_onTextChanged);
+    }
+    _isHintShowing = widget.controller.text.isEmpty;
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onTextChanged);
+    super.dispose();
+  }
+
+  void _onTextChanged() {
+    if (widget.controller.text.isEmpty == _isHintShowing) return;
+    // DropdownMenu writes to its controller while it is being built, when an
+    // ancestor such as this one may not be marked dirty.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _syncHint());
+    } else {
+      _syncHint();
+    }
+  }
+
+  void _syncHint() {
+    if (!mounted) return;
+    setState(() => _isHintShowing = widget.controller.text.isEmpty);
+  }
+
+  @override
+  Widget build(BuildContext context) => _namedInput(
+    name: _isHintShowing ? widget.nameBesideHint : widget.name,
+    field: widget.field,
+  );
+}
+
+/// Whether the ambient theme targets a touch-first platform, where controls
+/// need the larger [kMinInteractiveDimension] tap target.
+bool isTouchPlatform(BuildContext context) =>
+    switch (Theme.of(context).platform) {
+      TargetPlatform.android ||
+      TargetPlatform.iOS ||
+      TargetPlatform.fuchsia => true,
+      TargetPlatform.linux ||
+      TargetPlatform.macOS ||
+      TargetPlatform.windows => false,
+    };
+
+/// Height of a single-line input field: a full tap target on touch platforms,
+/// and more compact where a mouse is the usual pointer.
+double inputFieldHeight(BuildContext context) =>
+    isTouchPlatform(context) ? kMinInteractiveDimension : 40;
 
 /// Builds the label row above an input using HostConfig label styles.
 Widget loadLabel({

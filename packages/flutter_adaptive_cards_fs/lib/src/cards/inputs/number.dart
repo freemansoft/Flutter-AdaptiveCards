@@ -121,9 +121,11 @@ class AdaptiveNumberInputState extends ConsumerState<AdaptiveNumberInput>
             ),
             labelInputSemantics(
               label: input.label,
+              hintText: input.placeholder,
+              controller: controller,
               isRequired: input.isRequired,
               field: SizedBox(
-                height: 40,
+                height: inputFieldHeight(context),
                 child: TextFormField(
                   key: generateWidgetKey(adaptiveMap),
                   focusNode: _focusNode,

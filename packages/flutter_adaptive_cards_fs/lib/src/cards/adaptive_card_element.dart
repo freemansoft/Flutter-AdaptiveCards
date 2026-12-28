@@ -482,21 +482,20 @@ class const _AuthenticationRegion({
             runSpacing: 8,
             children: [
               for (final button in config.buttons)
-                Semantics(
-                  button: true,
-                  label: button.title ?? button.type,
-                  child: ElevatedButton.icon(
-                    icon: (button.image != null && button.image!.isNotEmpty)
-                        ? Image.network(
-                            button.image!,
-                            width: 18,
-                            height: 18,
-                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                          )
-                        : const SizedBox.shrink(),
-                    label: Text(button.title ?? 'Sign in'),
-                    onPressed: () => onSignin(button),
+                ElevatedButton.icon(
+                  icon: (button.image != null && button.image!.isNotEmpty)
+                      ? Image.network(
+                          button.image!,
+                          excludeFromSemantics: true,
+                          width: 18,
+                          height: 18,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        )
+                      : const SizedBox.shrink(),
+                  label: Text(
+                    firstAuthoredText([button.title]) ?? 'Sign in',
                   ),
+                  onPressed: () => onSignin(button),
                 ),
             ],
           ),

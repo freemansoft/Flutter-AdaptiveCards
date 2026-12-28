@@ -90,7 +90,8 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('I agree to terms'), findsOneWidget);
-    expect(find.text('Baseline title'), findsNothing);
+    // The label is added above the switch; the title stays beside it.
+    expect(find.text('Baseline title'), findsOneWidget);
     expect(find.text('Required'), findsOneWidget);
     expect(
       container.read(resolvedElementProvider('agree'))?['isInvalid'],

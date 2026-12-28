@@ -108,6 +108,7 @@ class IconButtonActionState extends ConsumerState<IconButtonAction>
   /// Supports the Adaptive Cards 1.6 Fluent-icon reference `icon:<name>`
   /// (e.g. `icon:Send`), resolved via the same [resolveFluentIcon] map the
   /// `Icon` element uses; any other value is loaded as an image URL / data URI.
+  /// The icon carries no name of its own: the button's title text announces it.
   Widget _iconWidget(String url, double size) {
     const fluentPrefix = 'icon:';
     if (url.startsWith(fluentPrefix)) {
@@ -116,13 +117,9 @@ class IconButtonActionState extends ConsumerState<IconButtonAction>
         filled: false,
       );
       if (data != null) {
-        return Icon(data, size: size, semanticLabel: title);
+        return Icon(data, size: size);
       }
     }
-    return AdaptiveImageUtils.getImage(
-      url,
-      height: size,
-      semanticsLabel: title,
-    );
+    return AdaptiveImageUtils.getImage(url, height: size);
   }
 }

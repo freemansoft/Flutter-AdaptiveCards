@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Require Dart SDK 3.14 and Flutter 3.50.3.
 - Fix `Action.ShowCard` inside an `ActionSet` element showing nothing when pressed. Only the card root rendered expanded cards, and only for its own `actions`. `ActionSet` now renders its expanded card below its buttons. `expandedShowCardIdProvider` is now overridden per `AdaptiveCardElement` (as documented) and per `ActionSet`; it was shared by the whole card, so expanding a ShowCard nested in an expanded card collapsed the outer card.
+- Inputs with a `placeholder` and no `label` keep their accessible name once they hold a value. Flutter announces a hint only while the field is empty, so `Input.Text`, `Input.Number`, `Input.Date`, `Input.Time`, and compact or filtered `Input.ChoiceSet` became unnamed when filled. `labelInputSemantics` and `inputSemanticsLabel` accept the displayed hint as `hintText` and use it when there is no label. An input with neither stays unnamed.
+- Inputs with a `label` and no `placeholder` announce the label once while empty. The label is also shown as the hint, and both were announced.
+- Compact and filtered `Input.ChoiceSet` speak the required state, as the other inputs do.
+- Compact `Input.ChoiceSet` shows its `placeholder`, which was ignored.
+- `Input.Toggle` shows `label` above the switch and `title` beside it when a card sets both. Previously `label` replaced `title`, which was neither shown nor announced. A host that sets a `label` overlay on a toggle that has a `title` now adds the label instead of replacing the title. Toggles also speak the required state.
+- An empty `label` on `Input.Toggle`, or an empty `title` on a `selectAction`, falls through to the next attribute instead of leaving the control unnamed.
+- Expanded `Input.ChoiceSet` falls back to `placeholder` for its group name and speaks the required state.
+- The filtered `Input.ChoiceSet` picker names its search field and clear button with Flutter's `MaterialLocalizations` strings. Both were unnamed.
+- Action buttons with an icon, `Badge` with an icon, and sign-in buttons announce their text once. The icon or a wrapper repeated it.
+- Sign-in buttons without a `title` announce the visible "Sign in" text instead of the raw button `type`.
+- `CodeBlock` exposes its code to screen readers as plain text and leaves out the line numbers. Both were exposed as unnamed text fields. Screen readers no longer get text-field actions such as moving the selection on the code; pointer selection is unchanged.
+- `Input.Text`, `Input.Number`, `Input.Date`, and filtered `Input.ChoiceSet` are 48 high on Android, iOS, and Fuchsia, the minimum tap target there. They remain 40 high on desktop platforms. Cards with these inputs are taller on mobile; the macOS goldens for samples 1 and 5 and `ac-qv-event_phone_invalid` are regenerated.
+- `Carousel` page dots have a 48x48 tap target on mobile platforms and 28 high on desktop (previously 16x8). The dots are drawn at the same size but further apart, and the row below the pages is taller: 48 on mobile and 28 on desktop, previously 16 including the gap. Targets narrow when the pages do not fit the width. The macOS `v1_6_carousel` golden is regenerated.
+- Images without `altText` are left out of the semantics tree. They were exposed as unnamed images, because a null label alone does not exclude a Flutter `Image`. This also covers media posters, background images, and sign-in button icons.
 - `Input.Time` rejects a picked time outside `min` and `max`. The check could never be true, so any time was accepted from the Material picker. It now includes minutes, treats both limits as allowed, and the error message shows full times instead of hours.
 - `Input.Time` ignores the picker's result when the card was removed while the picker was open. It previously threw `setState() called after dispose()`.
 - Import Material from `package:material_ui` instead of the deprecated `package:flutter/material.dart`. Host apps render cards under a `material_ui` `MaterialApp`. See the README section on `package:material_ui`.

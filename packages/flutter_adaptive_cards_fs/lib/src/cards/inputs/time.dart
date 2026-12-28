@@ -91,6 +91,7 @@ class AdaptiveTimeInputState extends ConsumerState<AdaptiveTimeInput>
             ),
             labelInputSemantics(
               label: input.label,
+              hintText: input.placeholder,
               isRequired: input.isRequired,
               field: ElevatedButton(
                 key: generateWidgetKey(adaptiveMap),
@@ -130,10 +131,18 @@ class AdaptiveTimeInputState extends ConsumerState<AdaptiveTimeInput>
                     });
                   }
                 },
-                child: Text(
-                  selectedTime == null
-                      ? input.placeholder
-                      : selectedTime!.format(rawRootCardWidgetState.context),
+                child: ExcludeSemantics(
+                  // Without a distinct label the placeholder is already the
+                  // button's name; reading it here would announce it twice.
+                  excluding:
+                      selectedTime == null &&
+                      ((input.label ?? '').isEmpty ||
+                          input.label == input.placeholder),
+                  child: Text(
+                    selectedTime == null
+                        ? input.placeholder
+                        : selectedTime!.format(rawRootCardWidgetState.context),
+                  ),
                 ),
               ),
             ),
