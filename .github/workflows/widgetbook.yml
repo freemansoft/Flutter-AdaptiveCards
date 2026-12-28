@@ -1,0 +1,60 @@
+# Checks the widgetbook sample app: static analysis, the catalog test, that the
+# committed generated code is current, and Dart formatting. widgetbook/ is a
+# sample, not a published package, so it has its own workflow like the Adaptive
+# Chat demo apps (chat-apps.yml). Package tests and gates are in
+# packages-test.yml and packages-validate.yml.
+#
+# Scoped `push` to main to avoid duplicate runs on branches with an open PR
+# (matches the other workflows).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  widgetbook:
+    name: Widgetbook sample app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version: 3.50.3 # should sync with fvm version (.fvmrc)
+          cache: true
+
+      - run: dart --version
+      - run: flutter --version
+
+      # Resolve from the repo root: widgetbook is a workspace member.
+      - run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+        working-directory: ./widgetbook
+
+      - name: Run catalog test
+        run: flutter test -r expanded
+        working-directory: ./widgetbook
+
+      # The *.stories.g.dart files and components.g.dart are committed. A story
+      # added or edited without rerunning build_runner is missing or stale in
+      # the catalog. `git status` rather than `git diff`, so a generated file
+      # that was never committed fails too.
+      - name: Check generated code is current
+        run: |
+          dart run build_runner build
+          changes="$(git status --porcelain -- .)"
+          if [ -n "$changes" ]; then
+            echo "::error::Generated code is stale. Run 'fvm dart run build_runner build' in widgetbook/ and commit the result."
+            echo "$changes"
+            git diff -- .
+            exit 1
+          fi
+        working-directory: ./widgetbook
+
+      # Runs after pub get so the very_good_analysis include in
+      # analysis_options.yaml resolves; see packages-validate.yml.
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed widgetbook/
