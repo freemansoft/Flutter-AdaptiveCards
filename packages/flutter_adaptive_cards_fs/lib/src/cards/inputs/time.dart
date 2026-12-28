@@ -105,6 +105,7 @@ class AdaptiveTimeInputState extends ConsumerState<AdaptiveTimeInput>
                       );
                   // The card may be gone by the time the picker closes.
                   if (!context.mounted) return;
+                  // Null means the picker was cancelled, which changes nothing.
                   if (result != null) {
                     // The Material picker cannot limit its choices, so check
                     // the result here. Both limits are allowed values.
@@ -125,10 +126,6 @@ class AdaptiveTimeInputState extends ConsumerState<AdaptiveTimeInput>
                       rawRootCardWidgetState.changeValue(id, value);
                       notifyUserInputValueChanged(value, committed: true);
                     }
-                  } else {
-                    setState(() {
-                      selectedTime = result;
-                    });
                   }
                 },
                 child: ExcludeSemantics(

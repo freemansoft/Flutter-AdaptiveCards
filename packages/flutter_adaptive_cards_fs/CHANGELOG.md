@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Carousel` page dots have a 48x48 tap target on mobile platforms and 28 high on desktop (previously 16x8). The dots are drawn at the same size but further apart, and the row below the pages is taller: 48 on mobile and 28 on desktop, previously 16 including the gap. Targets narrow when the pages do not fit the width. The macOS `v1_6_carousel` golden is regenerated.
 - Images without `altText` are left out of the semantics tree. They were exposed as unnamed images, because a null label alone does not exclude a Flutter `Image`. This also covers media posters, background images, and sign-in button icons.
 - `Input.Time` rejects a picked time outside `min` and `max`. The check could never be true, so any time was accepted from the Material picker. It now includes minutes, treats both limits as allowed, and the error message shows full times instead of hours.
+- `Input.Time` keeps its time when the picker is cancelled. The button previously showed the placeholder while the earlier value was still submitted.
 - `Input.Time` ignores the picker's result when the card was removed while the picker was open. It previously threw `setState() called after dispose()`.
 - Import Material from `package:material_ui` instead of the deprecated `package:flutter/material.dart`. Host apps render cards under a `material_ui` `MaterialApp`. See the README section on `package:material_ui`.
 - Import Cupertino from `package:cupertino_ui`.

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/semantics.dart';
+import 'package:flutter_adaptive_cards_fs/src/cards/inputs/time.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -245,14 +246,13 @@ void main() {
         'type': 'Input.Time',
         'id': 'field',
         'placeholder': 'Start',
-        'value': '10:11',
       });
 
-      // Dismissing the picker clears the selection, which shows the
-      // placeholder on the button.
-      await tester.tap(field);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Cancel'));
+      // The card sets no `value`, so a reset clears the selection, which shows
+      // the placeholder on the button.
+      tester
+          .state<AdaptiveTimeInputState>(find.byType(AdaptiveTimeInput))
+          .resetInput();
       await tester.pumpAndSettle();
 
       expect(find.text('Start'), findsOneWidget);

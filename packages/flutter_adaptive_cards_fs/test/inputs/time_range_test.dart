@@ -14,8 +14,34 @@ void main() {
     'max': '11:30',
   };
 
+  const submitAction = {
+    'type': 'Action.Submit',
+    'id': 'submit',
+    'title': 'Submit',
+  };
+
   final changes = <Object?>[];
-  setUp(changes.clear);
+  final submissions = <Map<String, dynamic>>[];
+  setUp(() {
+    changes.clear();
+    submissions.clear();
+  });
+
+  /// Types [hour]:[minute] in the open picker's keyboard-entry mode.
+  Future<void> enterMorningTime(
+    WidgetTester tester,
+    String hour,
+    String minute,
+  ) async {
+    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(
+      of: find.byType(TimePickerDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(fields.first, hour);
+    await tester.enterText(fields.last, minute);
+  }
 
   /// Picks [hour]:[minute] (AM) in the picker's keyboard-entry mode.
   Future<void> pickMorningTime(
@@ -37,14 +63,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(generateWidgetKey(element)));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.keyboard_outlined));
-    await tester.pumpAndSettle();
-    final fields = find.descendant(
-      of: find.byType(TimePickerDialog),
-      matching: find.byType(TextField),
-    );
-    await tester.enterText(fields.first, hour);
-    await tester.enterText(fields.last, minute);
+    await enterMorningTime(tester, hour, minute);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
   }
@@ -79,6 +98,69 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
     });
   }
+
+  /// Pumps [element] with a Submit action that records its data in
+  /// [submissions].
+  Future<void> pumpSubmittableCard(WidgetTester tester) async {
+    await tester.pumpWidget(
+      getTestWidgetFromMap(
+        map: {
+          'type': 'AdaptiveCard',
+          'version': '1.5',
+          'body': [element],
+          'actions': [submitAction],
+        },
+        title: 'time cancel',
+        onSubmit: (invoke) => submissions.add(invoke.data),
+        onChange: (invoke) => changes.add(invoke.value),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> closePicker(WidgetTester tester, String button) async {
+    await tester.tap(find.text(button));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openPicker(WidgetTester tester) async {
+    await tester.tap(find.byKey(generateWidgetKey(element)));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('cancelling the picker keeps the initial value', (tester) async {
+    await pumpSubmittableCard(tester);
+
+    await openPicker(tester);
+    await closePicker(tester, 'Cancel');
+
+    expect(find.text('10:00 AM'), findsOneWidget);
+    expect(changes, isEmpty);
+
+    await tester.tap(find.byKey(generateAdaptiveWidgetKey(submitAction)).first);
+    await tester.pumpAndSettle();
+    expect(submissions.single, containsPair('time', '10:00'));
+  });
+
+  testWidgets('cancelling the picker keeps the time picked before', (
+    tester,
+  ) async {
+    await pumpSubmittableCard(tester);
+
+    await openPicker(tester);
+    await enterMorningTime(tester, '10', '15');
+    await closePicker(tester, 'OK');
+    await openPicker(tester);
+    await enterMorningTime(tester, '11', '00');
+    await closePicker(tester, 'Cancel');
+
+    expect(find.text('10:15 AM'), findsOneWidget);
+    expect(changes, ['10:15']);
+
+    await tester.tap(find.byKey(generateAdaptiveWidgetKey(submitAction)).first);
+    await tester.pumpAndSettle();
+    expect(submissions.single, containsPair('time', '10:15'));
+  });
 
   testWidgets('ignores the result when the card was removed meanwhile', (
     tester,
