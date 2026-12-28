@@ -148,6 +148,11 @@ class AdaptiveTimeInputState extends ConsumerState<AdaptiveTimeInput>
                 ),
               ),
             ),
+            loadErrorMessage(
+              context: context,
+              errorMessage: input.errorMessage,
+              showError: input.isInvalid,
+            ),
           ],
         ),
       ),

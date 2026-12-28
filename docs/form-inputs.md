@@ -308,8 +308,9 @@ announces its name:
   name so assistive technology conveys it explicitly.
 - **Validation errors are live regions.** `loadErrorMessage` wraps the error
   text in `Semantics(liveRegion: true, …)`, so a screen reader announces the
-  message when it appears (e.g. after `setInputError`) without the user
-  re-focusing the field.
+  message when it appears (after `setInputError`, or when Submit or Execute
+  rejects the input) without the user re-focusing the field. Every `Input.*`
+  renders it below its control. An input without an `errorMessage` shows no text.
 
 Progress indicators (`ProgressBar`, `ProgressRing`) expose their completion
 percentage — and, for the ring, its author `label` — via the Flutter
