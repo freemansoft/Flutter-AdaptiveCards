@@ -15,11 +15,15 @@ void main() {
       expect(parseChartXValue('2026-06-17T00:00:00Z'), expected);
     });
 
-    test('parses ISO date to epoch milliseconds', () {
-      final expected = DateTime.parse(
+    test('plots the clock time the author wrote, in any zone', () {
+      final day = DateTime.utc(2026, 6, 17);
+      for (final raw in [
         '2026-06-17',
-      ).millisecondsSinceEpoch.toDouble();
-      expect(parseChartXValue('2026-06-17'), expected);
+        '2026-06-17T00:00:00',
+        '2026-06-17T00:00:00+02:00',
+      ]) {
+        expect(chartXValueToDate(parseChartXValue(raw)), day, reason: raw);
+      }
     });
 
     test('returns 0.0 for unparseable values', () {

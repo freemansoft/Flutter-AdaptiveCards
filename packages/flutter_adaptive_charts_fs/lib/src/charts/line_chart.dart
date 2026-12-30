@@ -2,11 +2,16 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_extend_fs.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_chrome.dart';
+import 'package:flutter_adaptive_charts_fs/src/charts/chart_date_axis.dart';
+import 'package:flutter_adaptive_charts_fs/src/charts/chart_label.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_overlay_mixin.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_semantics.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_x_value.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+const _axisReservedSize = 32.0;
+const _axisLabelStyle = TextStyle(fontSize: 10);
 
 /// Renders Adaptive Card line chart elements using fl_chart.
 ///
@@ -53,6 +58,9 @@ class AdaptiveLineChartState extends ConsumerState<AdaptiveLineChart>
   /// Upper bound of the horizontal axis.
   late double maxX;
 
+  /// Whether every `x` is a date, so the horizontal axis shows dates.
+  bool _hasDateAxis = false;
+
   String? _chartTitle;
   String? _xAxisTitle;
   String? _yAxisTitle;
@@ -79,6 +87,7 @@ class AdaptiveLineChartState extends ConsumerState<AdaptiveLineChart>
     _showLegend = map['showLegend'] as bool? ?? false;
     _legendEntries = [];
     _series = [];
+    _hasDateAxis = false;
 
     final data = map['data'];
     lineBarsData = [];
@@ -89,6 +98,10 @@ class AdaptiveLineChartState extends ConsumerState<AdaptiveLineChart>
     maxX = layout.emptyMaxX;
 
     if (data is! List || data.isEmpty) return;
+
+    _hasDateAxis = data.every(
+      (item) => parseSpokenXValue(item['x']) is DateTime,
+    );
 
     minY = double.infinity;
     maxY = double.negativeInfinity;
@@ -185,7 +198,7 @@ class AdaptiveLineChartState extends ConsumerState<AdaptiveLineChart>
   SideTitles _axisValueTitles(LineChartLayout layout) {
     return SideTitles(
       showTitles: layout.showTitles,
-      reservedSize: 32,
+      reservedSize: _axisReservedSize,
       getTitlesWidget: (val, meta) {
         if (!layout.showTitles) {
           return const SizedBox.shrink();
@@ -195,7 +208,60 @@ class AdaptiveLineChartState extends ConsumerState<AdaptiveLineChart>
             : val.toStringAsFixed(1);
         return SideTitleWidget(
           meta: meta,
-          child: Text(label, style: const TextStyle(fontSize: 10)),
+          child: Text(label, style: _axisLabelStyle),
+        );
+      },
+    );
+  }
+
+  /// Date labels for the horizontal axis when it is [axisWidth] wide.
+  SideTitles _dateTitles(
+    BuildContext context,
+    LineChartLayout layout,
+    double axisWidth,
+  ) {
+    final format = ChartValueFormatter.of(context);
+    String label(double x) => format.position(chartXValueToDate(x)) ?? '';
+
+    final first = chartXValueToDate(minX);
+    final hasTimes = lineBarsData
+        .expand((bar) => bar.spots)
+        .any((spot) => spot.x % Duration.millisecondsPerDay != 0);
+    // Two-digit days and hours, so no tick label is wider than the sample.
+    final widest = DateTime.utc(first.year, first.month, 28);
+    final interval = dateAxisInterval(
+      range: maxX - minX,
+      axisWidth: axisWidth,
+      labelWidth: measureWidestLabel(context, [
+        label(minX),
+        label(maxX),
+        format.position(
+              hasTimes
+                  ? widest.add(const Duration(hours: 22, minutes: 58))
+                  : widest,
+            ) ??
+            '',
+      ], _axisLabelStyle),
+      hasTimes: hasTimes,
+    );
+
+    return SideTitles(
+      showTitles: layout.showTitles,
+      reservedSize: _axisReservedSize,
+      interval: interval,
+      getTitlesWidget: (val, meta) {
+        // fl_chart adds a tick at the end of the axis whatever the interval.
+        final steps = (val - minX) / interval;
+        if ((steps - steps.round()).abs() > 1e-6) {
+          return const SizedBox.shrink();
+        }
+        return SideTitleWidget(
+          meta: meta,
+          fitInside: SideTitleFitInsideData.fromTitleMeta(
+            meta,
+            distanceFromEdge: 0,
+          ),
+          child: Text(label(val), maxLines: 1, style: _axisLabelStyle),
         );
       },
     );
@@ -225,42 +291,66 @@ class AdaptiveLineChartState extends ConsumerState<AdaptiveLineChart>
           legendEntries: _showLegend ? _legendEntries : const [],
           chart: SizedBox(
             height: layout.height,
-            child: LineChart(
-              LineChartData(
-                lineBarsData: lineBarsData,
-                minX: minX,
-                maxX: maxX,
-                minY: minY,
-                maxY: maxY,
-                titlesData: FlTitlesData(
-                  show: layout.showTitles,
-                  bottomTitles: AxisTitles(
-                    sideTitles: _axisValueTitles(layout),
-                    axisNameWidget: _axisName(context, _xAxisTitle),
-                    axisNameSize: _axisNameSize(_xAxisTitle),
-                  ),
-                  leftTitles: AxisTitles(
-                    sideTitles: _axisValueTitles(layout),
-                    axisNameWidget: _axisName(context, _yAxisTitle),
-                    axisNameSize: _axisNameSize(_yAxisTitle),
-                  ),
-                  rightTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: layout.showRightTitles),
-                  ),
-                  topTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: layout.showTopTitles),
-                  ),
-                ),
-                gridData: FlGridData(show: layout.showGrid),
-                borderData: FlBorderData(
-                  show: layout.showBorder,
-                  border: Border.all(
-                    color: layout.borderColor,
-                    width: layout.borderWidth,
-                  ),
-                ),
+            child: LayoutBuilder(
+              builder: (context, constraints) => _buildChart(
+                context,
+                layout,
+                constraints.maxWidth -
+                    _axisReservedSize -
+                    _axisNameSize(_yAxisTitle),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildChart(
+    BuildContext context,
+    LineChartLayout layout,
+    double axisWidth,
+  ) {
+    final dateTitles = _hasDateAxis
+        ? _dateTitles(context, layout, axisWidth)
+        : null;
+
+    return LineChart(
+      LineChartData(
+        lineBarsData: lineBarsData,
+        minX: minX,
+        maxX: maxX,
+        minY: minY,
+        maxY: maxY,
+        baselineX: dateTitles == null ? null : minX,
+        titlesData: FlTitlesData(
+          show: layout.showTitles,
+          bottomTitles: AxisTitles(
+            sideTitles: dateTitles ?? _axisValueTitles(layout),
+            axisNameWidget: _axisName(context, _xAxisTitle),
+            axisNameSize: _axisNameSize(_xAxisTitle),
+          ),
+          leftTitles: AxisTitles(
+            sideTitles: _axisValueTitles(layout),
+            axisNameWidget: _axisName(context, _yAxisTitle),
+            axisNameSize: _axisNameSize(_yAxisTitle),
+          ),
+          rightTitles: AxisTitles(
+            sideTitles: SideTitles(showTitles: layout.showRightTitles),
+          ),
+          topTitles: AxisTitles(
+            sideTitles: SideTitles(showTitles: layout.showTopTitles),
+          ),
+        ),
+        gridData: FlGridData(
+          show: layout.showGrid,
+          verticalInterval: dateTitles?.interval,
+        ),
+        borderData: FlBorderData(
+          show: layout.showBorder,
+          border: Border.all(
+            color: layout.borderColor,
+            width: layout.borderWidth,
           ),
         ),
       ),
