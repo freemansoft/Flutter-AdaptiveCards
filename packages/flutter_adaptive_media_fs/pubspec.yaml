@@ -1,6 +1,6 @@
 name: flutter_adaptive_media_fs
 description: Inline video playback for the Media element of the Flutter Adaptive Cards ecosystem, built on chewie and video_player.
-version: 0.18.0
+version: 0.19.0
 homepage: https://github.com/freemansoft/Flutter-AdaptiveCards
 repository: https://github.com/freemansoft/Flutter-AdaptiveCards
 
@@ -14,7 +14,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-  flutter_adaptive_cards_fs: ^0.18.0
+  flutter_adaptive_cards_fs: ^0.19.0
   flutter_riverpod: ^3.2.1
   material_ui: ^1.13.0
   # Android, iOS, macOS, and web - https://pub.dev/packages/video_player

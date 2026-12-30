@@ -75,9 +75,9 @@ Consequences:
 - Their floors in `tool/pana_floors.yaml` are set to the failing-resolution
   baseline (40), not to an aspirational number. The gate still catches a
   regression **below** that baseline.
-  `flutter_adaptive_media_fs` starts at 30. pana checks the `repository` URL
-  against `main`, which does not contain the package until it is merged. Raise its
-  floor to 40 after the merge.
+  A new package starts at 30: pana checks the `repository` URL against `main`,
+  which does not contain the package until it is merged. Raise its floor to 40
+  after the merge.
 - **Their real score is only observable right after the core package is
   published** at the matching version. The `adaptive-cards-release-engineer`
   skill has a step for exactly that moment.

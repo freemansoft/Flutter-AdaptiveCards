@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.19.0]
+
+- no changes yet
+
 ## [0.18.0]
 
 - **Breaking:** cards must be rendered under `MaterialApp` from `package:material_ui`. In the host app, replace `package:flutter/material.dart` imports with `package:material_ui/material_ui.dart`; `MaterialApp` keeps its name. Under the SDK `MaterialApp`, cards ignore the host theme, and several inputs, including `Input.Text`, `Input.Number`, and `Input.Date`, throw "No MaterialLocalizations found". See the [`package:material_ui` section](https://github.com/freemansoft/Flutter-AdaptiveCards/blob/main/packages/flutter_adaptive_cards_fs/README.md#material-comes-from-packagematerial_ui) of the `flutter_adaptive_cards_fs` README.
