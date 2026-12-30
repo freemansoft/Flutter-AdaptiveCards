@@ -1,5 +1,7 @@
 import 'package:flutter_adaptive_cards_fs/src/additional.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/providers.dart';
+import 'package:flutter_adaptive_cards_fs/src/security/adaptive_uri_policy.dart';
+import 'package:flutter_adaptive_cards_fs/src/security/inherited_security_policy.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/adaptive_image_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +38,9 @@ class const MediaFrame({
 ///
 /// Custom `Media` elements show this before playback to match the built-in
 /// element. The image is the card's `poster`, or the HostConfig
-/// `media.defaultPoster` when the card has none.
+/// `media.defaultPoster` when the card has none. The active `AdaptiveUriPolicy`
+/// applies to the card's `poster`, but not to `defaultPoster`, which the host
+/// app supplies.
 class const MediaPoster({
   super.key,
 
@@ -58,12 +62,25 @@ class const MediaPoster({
     // untranslated 'Play'.
     final altText = adaptiveMap['altText']?.toString() ?? '';
     final label = altText.isEmpty ? null : altText;
-    final posterUrl = _posterUrl(context);
+    final (posterUrl, uriPolicy) = _poster(context);
 
     if (onPlay == null) {
       if (posterUrl == null) return const SizedBox.shrink();
-      return AdaptiveImageUtils.getImage(posterUrl, semanticsLabel: label);
+      return AdaptiveImageUtils.getImage(
+        posterUrl,
+        semanticsLabel: label,
+        uriPolicy: uriPolicy,
+      );
     }
+
+    // Already named by the Semantics button below; labeling the image too would
+    // announce the name twice.
+    final image = posterUrl == null
+        ? null
+        : AdaptiveImageUtils.getDecorativeImage(
+            posterUrl,
+            uriPolicy: uriPolicy,
+          );
 
     return Semantics(
       button: true,
@@ -73,9 +90,7 @@ class const MediaPoster({
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Already named by the Semantics button above; labeling the image
-            // too would announce the name twice.
-            if (posterUrl != null) AdaptiveImageUtils.getImage(posterUrl),
+            ?image,
             const Center(child: Icon(Icons.play_arrow, size: 100)),
           ],
         ),
@@ -83,13 +98,22 @@ class const MediaPoster({
     );
   }
 
-  String? _posterUrl(BuildContext context) {
-    final resolver = ProviderScope.containerOf(
+  /// The poster url and the policy it must pass, which is null for the host's
+  /// own default poster.
+  (String?, AdaptiveUriPolicy?) _poster(BuildContext context) {
+    final cardPoster = adaptiveMap['poster']?.toString();
+    if (cardPoster != null) {
+      return (
+        cardPoster.isEmpty ? null : cardPoster,
+        InheritedAdaptiveCardSecurityPolicy.uriPolicyOf(context),
+      );
+    }
+    final defaultPoster = ProviderScope.containerOf(
       context,
-    ).read(styleReferenceResolverProvider);
-    final url =
-        adaptiveMap['poster']?.toString() ??
-        resolver.getMediaConfig()?.defaultPoster;
-    return url == null || url.isEmpty ? null : url;
+    ).read(styleReferenceResolverProvider).getMediaConfig()?.defaultPoster;
+    return (
+      defaultPoster == null || defaultPoster.isEmpty ? null : defaultPoster,
+      null,
+    );
   }
 }

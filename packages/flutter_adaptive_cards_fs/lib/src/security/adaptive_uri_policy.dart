@@ -1,26 +1,35 @@
 import 'package:flutter_adaptive_cards_fs/src/security/adaptive_uri_validation.dart';
+import 'package:flutter_adaptive_cards_fs/src/security/host_address.dart';
 
 /// Validates card-controlled URLs before they are launched or fetched.
 ///
 /// Adaptive Card JSON is untrusted input. A card can carry an
-/// `Action.OpenUrl`, a markdown link, an `Action.OpenUrlDialog` source, or a
-/// remote card URL pointing at anything — including `javascript:` payloads or
-/// private-network addresses that enable SSRF. [AdaptiveUriPolicy] is the
-/// single chokepoint those URLs pass through: it enforces a scheme allowlist
-/// and (for `http`/`https`) blocks loopback and private-network hosts unless
-/// the host app explicitly opts in.
+/// `Action.OpenUrl`, an image, a markdown link, an `Action.OpenUrlDialog`
+/// source, or a remote card URL pointing at anything — including `javascript:`
+/// payloads or private-network addresses that enable SSRF. [AdaptiveUriPolicy]
+/// is the single chokepoint those URLs pass through: it enforces a scheme
+/// allowlist and (for `http`/`https`) blocks loopback and private-network hosts
+/// unless the host app explicitly opts in.
 ///
 /// Use [standard] in production and [development] for local dev servers and
 /// widget tests. Construct a custom instance to permit extra schemes (e.g.
 /// `mailto`, `tel`) or to pin an [allowedHosts] allowlist.
+///
+/// The policy reads the host as written. It does not resolve names, so a public
+/// name that points at a private address passes.
 class const AdaptiveUriPolicy({
   /// Schemes permitted (compared case-insensitively).
+  ///
+  /// Include an empty string to permit relative URLs, which a browser resolves
+  /// against the page that hosts a web app.
   final Set<String> allowedSchemes = const {'https', 'http'},
 
-  /// Whether loopback hosts (`localhost`, `127.0.0.0/8`, `::1`) are permitted.
+  /// Whether loopback hosts (`localhost`, `127.0.0.0/8`, `::1`, `0.0.0.0`) are
+  /// permitted, including short, numeric, and IPv6-mapped forms.
   final bool allowLoopback = false,
 
-  /// Whether RFC1918 / link-local private hosts are permitted.
+  /// Whether private hosts are permitted: RFC 1918, link-local, carrier-grade
+  /// NAT (`100.64.0.0/10`), and IPv6 unique local addresses.
   final bool allowPrivateHosts = false,
 
   /// When non-null, only these hosts (case-insensitive) are permitted.
@@ -66,7 +75,8 @@ class const AdaptiveUriPolicy({
       return AdaptiveUriDenied('URL scheme "$scheme" is not allowed');
     }
 
-    final host = uri.host.toLowerCase();
+    // `localhost.` is the same host as `localhost`.
+    final host = uri.host.toLowerCase().replaceFirst(RegExp(r'\.$'), '');
     final isHttpOrHttps = scheme == 'http' || scheme == 'https';
     if (isHttpOrHttps && host.isEmpty) {
       return const AdaptiveUriDenied('URL host is missing');
@@ -77,11 +87,12 @@ class const AdaptiveUriPolicy({
         return AdaptiveUriDenied('Host "$host" is not in the allowlist');
       }
 
-      if (!allowLoopback && _isLoopback(host)) {
+      final scope = classifyHost(host);
+      if (!allowLoopback && scope == HostScope.loopback) {
         return const AdaptiveUriDenied('Host is a loopback address; blocked');
       }
 
-      if (!allowPrivateHosts && _isPrivateHost(host)) {
+      if (!allowPrivateHosts && scope == HostScope.private) {
         return const AdaptiveUriDenied(
           'Host is a private network address; blocked',
         );
@@ -89,31 +100,5 @@ class const AdaptiveUriPolicy({
     }
 
     return AdaptiveUriAllowed(uri);
-  }
-
-  bool _isLoopback(String host) {
-    if (host == 'localhost') return true;
-    if (host == '::1') return true;
-    // IPv4 loopback 127.0.0.0/8.
-    final parts = host.split('.');
-    if (parts.length == 4) {
-      final first = int.tryParse(parts[0]);
-      if (first == 127) return true;
-    }
-    return false;
-  }
-
-  bool _isPrivateHost(String host) {
-    final parts = host.split('.');
-    if (parts.length != 4) return false;
-    final octets = parts.map(int.tryParse).toList();
-    if (octets.any((o) => o == null || o < 0 || o > 255)) return false;
-    final a = octets[0]!;
-    final b = octets[1]!;
-    if (a == 10) return true;
-    if (a == 172 && b >= 16 && b <= 31) return true;
-    if (a == 192 && b == 168) return true;
-    if (a == 169 && b == 254) return true; // link-local
-    return false;
   }
 }

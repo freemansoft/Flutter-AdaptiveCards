@@ -131,7 +131,8 @@ There are **two** untrusted edges, each guarded independently:
 ```txt
 Card JSON ──▶ renderer (flutter_adaptive_cards_fs)
               guarded by AdaptiveUriPolicy / AdaptiveFetchPolicy
-              (OpenUrl, markdown, OpenUrlDialog, network card, images, media)
+              (OpenUrl, markdown links, OpenUrlDialog, network card, media,
+              every image: Image, backgroundImage, iconUrl, poster, markdown, sign-in)
 
 Backend response ──▶ host bridge (flutter_adaptive_cards_host_fs)
               guarded by maxResponseBytes (decodeJsonMapWithLimit)

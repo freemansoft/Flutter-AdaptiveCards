@@ -54,4 +54,19 @@ void main() {
     expect(find.byIcon(Icons.send_outlined), findsNothing);
     expect(find.text('Send'), findsOneWidget);
   });
+
+  testWidgets('an unknown Fluent icon name renders the title only', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      getTestWidgetFromMap(
+        map: _cardWithActionIcon('icon:NoSuchIcon'),
+        title: 'unknown action icon',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('NoSuchIcon'), findsNothing);
+    expect(find.text('Send'), findsOneWidget);
+  });
 }

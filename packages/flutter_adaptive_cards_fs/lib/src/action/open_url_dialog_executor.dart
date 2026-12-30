@@ -151,6 +151,8 @@ Future<void> showOpenUrlDialog({
                             RawAdaptiveCard.fromMap(
                               map: data,
                               hostConfigs: hostConfigs,
+                              uriPolicy: uriPolicy,
+                              fetchPolicy: fetchPolicy,
                             ),
                             const SizedBox(height: 16),
                             Align(

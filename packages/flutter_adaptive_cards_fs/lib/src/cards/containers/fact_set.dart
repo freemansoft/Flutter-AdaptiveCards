@@ -5,6 +5,7 @@ import 'package:flutter_adaptive_cards_fs/src/hostconfig/fallback_configs.dart';
 import 'package:flutter_adaptive_cards_fs/src/models/fact.dart';
 import 'package:flutter_adaptive_cards_fs/src/reference_resolver.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/providers.dart';
+import 'package:flutter_adaptive_cards_fs/src/utils/markdown_images.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -132,6 +133,8 @@ class AdaptiveFactSetState extends ConsumerState<AdaptiveFactSet>
                           child: ExcludeSemantics(
                             child: MarkdownBody(
                               data: fact.value,
+                              inlineSyntaxes: [MarkdownImageSyntax()],
+                              imageBuilder: buildMarkdownImage,
                               styleSheet: loadMarkdownStyleSheet(
                                 resolver: resolver,
                                 context: context,

@@ -66,6 +66,7 @@ The app needs the platform setup that [video_player](https://pub.dev/packages/vi
 - The `poster` is the surface the user taps to play. No player is created, and nothing is downloaded, before the tap.
 - A card without a `poster` uses the HostConfig `media.defaultPoster`.
 - The source url is checked against the active `AdaptiveUriPolicy` before the player is created. If the policy denies it, the poster stays.
+- The card's `poster` url is checked against the same policy. If the policy denies it, the play button shows without a poster. `media.defaultPoster` comes from the host app and is not checked.
 - A `url` overlay set by the host replaces the source. A running player restarts on the new url.
 - `altText` is the accessible name of the play button. A `Media` without `altText` has an unnamed button.
 
