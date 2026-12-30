@@ -4,7 +4,7 @@ description: >
   Use before adding a new Adaptive Card element type — implementing its widget,
   registering it, or testing it. Covers the StatefulWidget + mixin pattern,
   CardTypeRegistry registration, the extension API, and optional packages
-  (charts).
+  (charts, media).
 ---
 
 # Adaptive Card Element Registry Skill
@@ -267,7 +267,7 @@ final double fontSize = resolver.resolveFontSize(
 
 ---
 
-## Optional extension packages (charts)
+## Optional extension packages (charts, media)
 
 Chart elements and chart runtime overlays belong in **`flutter_adaptive_charts_fs`**, not in the core library.
 
@@ -296,6 +296,13 @@ final registry = CardTypeRegistry(
 ```
 
 When adding overlay coverage for chart elements, put tests under `packages/flutter_adaptive_charts_fs/test/` and pass a registry that includes **both** `additionalChartElements` and `overlayExtensions`.
+
+### Media package (`flutter_adaptive_media_fs`)
+
+- The core has a built-in `Media` element: a poster that opens the first source's url through `Action.OpenUrl`. It must not depend on a video player.
+- `CardMediaRegistry.additionalMediaElements` replaces it with the inline player, through the same `addedElements` map. An added element overrides a built-in of the same type.
+- `MediaPoster` and `MediaFrame` are shared by both elements and exported from `flutter_adaptive_cards_extend_fs.dart`. Change the poster or layout there, not in one element.
+- The `Media` url overlay merge lives in the core, so the package has no overlay extension.
 
 See [`docs/optional-packages-and-extensions.md`](../../../docs/optional-packages-and-extensions.md).
 

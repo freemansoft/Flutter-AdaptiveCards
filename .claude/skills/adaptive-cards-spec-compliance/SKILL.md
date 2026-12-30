@@ -72,6 +72,7 @@ page. It is **not** the source of truth for what this library implements.
 > - Core elements, containers, inputs, actions, HostConfig →
 >   [`packages/flutter_adaptive_cards_fs/README.md` § Implementation status](../../../packages/flutter_adaptive_cards_fs/README.md#implementation-status)
 > - Charts → [`packages/flutter_adaptive_charts_fs/README.md`](../../../packages/flutter_adaptive_charts_fs/README.md#implementation-status)
+> - Media playback → [`packages/flutter_adaptive_media_fs/README.md`](../../../packages/flutter_adaptive_media_fs/README.md#implementation-status)
 > - Templating → [`packages/flutter_adaptive_template_fs/README.md`](../../../packages/flutter_adaptive_template_fs/README.md#feature-coverage)
 > - Cross-cutting roadmap / history → [`docs/Implementation-Status.md`](../../../docs/Implementation-Status.md)
 >

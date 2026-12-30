@@ -2,7 +2,7 @@
 
 Shared **test-only** helpers for the [Flutter-AdaptiveCards](https://github.com/freemansoft/Flutter-AdaptiveCards) monorepo.
 
-This package is **not published** to pub.dev. It exists so `flutter_adaptive_cards_fs`, `flutter_adaptive_charts_fs`, and related packages can reuse the same widget-test harness without copying utilities into each `test/` tree.
+This package is **not published** to pub.dev. It exists so `flutter_adaptive_cards_fs`, `flutter_adaptive_charts_fs`, `flutter_adaptive_media_fs`, and related packages can reuse the same widget-test harness without copying utilities into each `test/` tree.
 
 ## Package structure
 
@@ -20,10 +20,12 @@ flowchart TB
   subgraph consumers["dev_dependencies only"]
     CARDS["flutter_adaptive_cards_fs/test\nre-exports via test_utils.dart"]
     CHARTS["flutter_adaptive_charts_fs/test\noverrides getTestWidget* + charts registry"]
+    MEDIA["flutter_adaptive_media_fs/test\nre-exports via test_utils.dart + media registry"]
   end
 
   support --> CARDS
   support --> CHARTS
+  support --> MEDIA
 ```
 
 ## What it provides
@@ -46,6 +48,8 @@ import 'package:flutter_adaptive_cards_test_support/flutter_adaptive_cards_test_
 **`flutter_adaptive_cards_fs`** re-exports the package from `test/utils/test_utils.dart` and uses a thin `test/flutter_test_config.dart` wrapper.
 
 **`flutter_adaptive_charts_fs`** re-exports most helpers but overrides `getTestWidgetFromMap` / `getTestWidgetFromPath` to register chart elements via `CardChartsRegistry`.
+
+**`flutter_adaptive_media_fs`** re-exports the package and adds `getMediaTestWidget`, which registers the inline player via `CardMediaRegistry`.
 
 Each consuming package’s `test/flutter_test_config.dart` should delegate to `adaptiveCardsTestExecutable`:
 

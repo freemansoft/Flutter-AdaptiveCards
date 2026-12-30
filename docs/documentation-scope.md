@@ -16,6 +16,7 @@ Canonical design and implementation documentation in `docs/` describes the **pub
 | ------------------------------------------------------------------------------- | -------------------------------------------- |
 | [`flutter_adaptive_cards_fs`](../packages/flutter_adaptive_cards_fs/)           | Core renderer, overlays, actions, HostConfig |
 | [`flutter_adaptive_charts_fs`](../packages/flutter_adaptive_charts_fs/)         | `Chart.*` extension elements                 |
+| [`flutter_adaptive_media_fs`](../packages/flutter_adaptive_media_fs/)           | Inline playback for the `Media` element      |
 | [`flutter_adaptive_template_fs`](../packages/flutter_adaptive_template_fs/)     | Adaptive Cards templating                    |
 | [`flutter_adaptive_cards_host_fs`](../packages/flutter_adaptive_cards_host_fs/) | Optional backend invoke bridge               |
 

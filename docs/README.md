@@ -91,7 +91,7 @@ High-level system architecture: monorepo layout, **core component model** diagra
 
 **Status**: ✅ Current | **Category**: Explanation (`doc_type: explanation`)
 
-Why charts, templating, and **backend invoke** are separate packages, how to opt in via registries or `AdaptiveCardBackendHandlers`, and rules for future optional extension packages.
+Why charts, inline media playback, templating, and **backend invoke** are separate packages, how to opt in via registries or `AdaptiveCardBackendHandlers`, and rules for future optional extension packages.
 
 ### [backend-host-integration.md](./backend-host-integration.md)
 

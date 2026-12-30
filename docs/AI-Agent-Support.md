@@ -70,7 +70,7 @@ These are the only skills checked into this repo. Edit them directly under `.cla
 
 ### Documentation scope
 
-- **`docs/`** documents the four published packages under `packages/`. See [`documentation-scope.md`](documentation-scope.md).
+- **`docs/`** documents the five published packages under `packages/`. See [`documentation-scope.md`](documentation-scope.md).
 - **`widgetbook/`** is a sample demonstration app — tag references in canonical docs as **Example (widgetbook sample)**; widgetbook-only guides must include **`widgetbook` in the filename** (e.g. [`widgetbook-overlay-demos.md`](widgetbook-overlay-demos.md)).
 
 ---

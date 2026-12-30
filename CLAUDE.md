@@ -16,7 +16,7 @@ This repository is **all Dart and Flutter** for executable programs, examples, a
 
 ## Documentation scope
 
-- **`docs/`** describes the four published packages under `packages/` (`flutter_adaptive_cards_fs`, `flutter_adaptive_charts_fs`, `flutter_adaptive_template_fs`, `flutter_adaptive_cards_host_fs`). See [`docs/documentation-scope.md`](docs/documentation-scope.md).
+- **`docs/`** describes the five published packages under `packages/` (`flutter_adaptive_cards_fs`, `flutter_adaptive_charts_fs`, `flutter_adaptive_media_fs`, `flutter_adaptive_template_fs`, `flutter_adaptive_cards_host_fs`). See [`docs/documentation-scope.md`](docs/documentation-scope.md).
 - **`widgetbook/`** is a **sample app**, not package architecture. Tag widgetbook references in canonical docs as **Example (widgetbook sample)**; widgetbook-only guides use **`widgetbook` in the filename** (e.g. [`docs/widgetbook-overlay-demos.md`](docs/widgetbook-overlay-demos.md)).
 
 ## Flutter Style Guide
@@ -50,7 +50,7 @@ Rationale, existing debt, and review checklist: **`adaptive-cards-localization`*
 - **FVM:** prefix every `flutter` and `dart` command with `fvm` (`fvm flutter pub get`, `fvm dart run …`) — the repo pins its SDK via FVM and the bare aliases may not point at it. This covers formatting (`fvm dart format`), fixes (`fvm dart fix --apply`), and analysis (`fvm flutter analyze`).
 - **Bare commands elsewhere:** the `dart-flutter` plugin's skills and its `dart-mcp-server` MCP entry invoke bare `flutter`/`dart`. They live in the plugin cache, so there is nothing here to patch — translate at the moment you run the command. See **`adaptive-cards-dart-flutter-fvm`**.
 - **Dev dependencies:** `fvm flutter pub add dev:<package>`.
-- **Changelog:** any file changed under `packages/<name>/` needs a bullet in that package's `## [Unreleased]` section before the work is complete. Format details: **`adaptive-cards-monorepo-workspace`**.
+- **Changelog:** a change to a published package that its consumers would notice (behavior, public API, dependencies, SDK requirements) needs a bullet in that package's `## [Unreleased]` section, or the pending version's section when the pubspecs already carry it, before the work is complete. Skip changes consumers would not notice, such as tests, goldens, lint, and README edits. When a later change in the same release backs out or modifies an earlier one, edit the earlier bullet so the section describes the net result. Format details: **`adaptive-cards-monorepo-workspace`**.
 
 ## State management (`flutter_adaptive_cards_fs`)
 
@@ -66,13 +66,14 @@ When working in **`packages/flutter_adaptive_cards_fs`**:
 
 Sample apps and `adaptive_explorer` use normal Flutter state patterns (`StatefulWidget`, etc.).
 
-## Optional extension packages (charts, host, templating)
+## Optional extension packages (charts, media, host, templating)
 
 `flutter_adaptive_cards_fs` is the **lean core**. Optional capabilities live in sibling packages and are **injected at runtime** — the core must not depend on them.
 
 | Extension                           | Package                          | How hosts opt in                                                                                                                       |
 | ----------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `Chart.*` elements + chart overlays | `flutter_adaptive_charts_fs`     | `CardTypeRegistry(addedElements: CardChartsRegistry.additionalChartElements, overlayExtensions: CardChartsRegistry.overlayExtensions)` |
+| Inline `Media` playback             | `flutter_adaptive_media_fs`      | `CardTypeRegistry(addedElements: CardMediaRegistry.additionalMediaElements)`                                                           |
 | Templating                          | `flutter_adaptive_template_fs`   | Expand JSON before render                                                                                                              |
 | Backend invoke                      | `flutter_adaptive_cards_host_fs` | Wrap card with `AdaptiveCardBackendHandlers`                                                                                           |
 
@@ -81,6 +82,7 @@ Sample apps and `adaptive_explorer` use normal Flutter state patterns (`Stateful
 - **Do not** add chart-specific types, widgets, overlay fields, or merge logic (`chartData`, `Chart.*` branches, fl_chart imports).
 - **Do** use the generic extension hooks (`ElementOverlayExtension`, `CardTypeRegistry.addedElements`, `CardTypeRegistry.overlayExtensions`, `patchExtensionOverlay`) so optional packages register behavior the way chart widgets do.
 - **Do** put chart widgets, chart overlay extensions, and chart-only tests in `flutter_adaptive_charts_fs`.
+- **Do not** depend on a video player. The core `Media` element is a poster that opens the source url; playback belongs in `flutter_adaptive_media_fs`, and the poster (`MediaPoster`, `MediaFrame`) stays in the core for both.
 
 See [`docs/optional-packages-and-extensions.md`](docs/optional-packages-and-extensions.md) and the **`adaptive-cards-monorepo-workspace`** / **`adaptive-cards-element-registry`** skills.
 
@@ -196,7 +198,7 @@ Procedure:
 
 1. `git grep -n '<old-or-new-symbol>' docs/` — also grep the human name (`CardWidthScope`, `cardWidthBucketProvider`, `targetWidth`).
 2. Update the matching docs, most often [`reactive-riverpod.md`](docs/reactive-riverpod.md) (scopes, overlay merge, visibility), [`Architecture-Overview.md`](docs/Architecture-Overview.md) (scope diagram), and [`hostconfig.md`](docs/hostconfig.md). Keep mermaid diagrams in sync.
-3. **Component status lives in the owning package's README**, not a central matrix — update the `## Implementation status` table in [`flutter_adaptive_cards_fs`](packages/flutter_adaptive_cards_fs/README.md#implementation-status) (charts → [`flutter_adaptive_charts_fs`](packages/flutter_adaptive_charts_fs/README.md#implementation-status), templating → [`flutter_adaptive_template_fs`](packages/flutter_adaptive_template_fs/README.md#feature-coverage)) so it publishes to pub.dev. Each README owns its own legend and `### Known gaps`. [`docs/Implementation-Status.md`](docs/Implementation-Status.md) is an **index** — edit it only for the roadmap, history, or pointers.
+3. **Component status lives in the owning package's README**, not a central matrix — update the `## Implementation status` table in [`flutter_adaptive_cards_fs`](packages/flutter_adaptive_cards_fs/README.md#implementation-status) (charts → [`flutter_adaptive_charts_fs`](packages/flutter_adaptive_charts_fs/README.md#implementation-status), media playback → [`flutter_adaptive_media_fs`](packages/flutter_adaptive_media_fs/README.md#implementation-status), templating → [`flutter_adaptive_template_fs`](packages/flutter_adaptive_template_fs/README.md#feature-coverage)) so it publishes to pub.dev. Each README owns its own legend and `### Known gaps`. [`docs/Implementation-Status.md`](docs/Implementation-Status.md) is an **index** — edit it only for the roadmap, history, or pointers.
 
 A stale doc reference (a deleted class still named in `docs/`) is a blocker, not a nice-to-have. The **`adaptive-cards-code-review`** skill enforces this at the review gate.
 

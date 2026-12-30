@@ -1,8 +1,20 @@
 # flutter_adaptive_cards_host_fs
 
-Backend invoke bridge for [pub.dev](https://pub.dev/packages/flutter_adaptive_cards_host_fs) and on GitHub at [flutter_adaptive_cards_fs](../flutter_adaptive_cards_fs) — serialize host callbacks, POST to your flow-service, parse responses, and apply patches to the rendered card.
+Backend invoke bridge for [flutter_adaptive_cards_fs](https://pub.dev/packages/flutter_adaptive_cards_fs) — serialize host callbacks, POST to your flow-service, parse responses, and apply patches to the rendered card.
 
-Published on [pub.dev](https://pub.dev/packages/flutter_adaptive_cards_host_fs) and on gitub at [flutter_adaptive_cards_host_fs](/packages/flutter_adaptive_template_fs/).
+Published on [pub.dev](https://pub.dev/packages/flutter_adaptive_cards_host_fs) and on GitHub at [flutter_adaptive_cards_host_fs](https://github.com/freemansoft/Flutter-AdaptiveCards/tree/main/packages/flutter_adaptive_cards_host_fs).
+
+## Flutter-AdaptiveCards mono repo
+
+Libraries available on pub.dev from this repository include:
+
+| Package / Library                                         | pub.dev                                                                                   |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| The core of Adaptive Cards is supported via               | [flutter_adaptive_cards_fs](https://pub.dev/packages/flutter_adaptive_cards_fs)           |
+| Supplemental Adaptive Card based charts are supported via | [flutter_adaptive_charts_fs](https://pub.dev/packages/flutter_adaptive_charts_fs)         |
+| Inline video playback for `Media` is supported via        | [flutter_adaptive_media_fs](https://pub.dev/packages/flutter_adaptive_media_fs)           |
+| Templating is supported via the                           | [flutter_adaptive_template_fs](https://pub.dev/packages/flutter_adaptive_template_fs)     |
+| Backend invoke bridge is supported via                    | [flutter_adaptive_cards_host_fs](https://pub.dev/packages/flutter_adaptive_cards_host_fs) |
 
 ## Usage
 

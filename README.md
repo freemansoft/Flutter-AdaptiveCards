@@ -12,7 +12,8 @@ Adaptive Cards is a way of implementing Server Driven UI (SDUI) using a JSON bas
 
 1. See the [AdaptiveCards Getting Started](/packages/flutter_adaptive_cards_fs/README.md) page for more information about the core AdaptiveCards library.
 2. See the [Adaptive Charts Getting Started](/packages/flutter_adaptive_charts_fs/README.md) page for more information about the charts library that can be used with adaptive cards.
-3. See the [AdaptiveTemplating Getting Started](/packages/flutter_adaptive_template_fs/README.md) for more info about the templating library that can sit in front of adaptive cards.
+3. See the [Adaptive Media Getting Started](/packages/flutter_adaptive_media_fs/README.md) page for playing `Media` elements inside the card.
+4. See the [AdaptiveTemplating Getting Started](/packages/flutter_adaptive_template_fs/README.md) for more info about the templating library that can sit in front of adaptive cards.
 
 ## GitHub notes
 
@@ -36,6 +37,8 @@ git remote set-head origin -a
    1. The Adaptive Card Host library CHANGELOG is in [packages/flutter_adaptive_cards_host_fs/CHANGELOG.md](/packages/flutter_adaptive_cards_host_fs/CHANGELOG.md)
 1. Adaptive Card Charting is an extension that adds charting capabilities and is implemented in its own package so that its third party dependencies are isolated from the core library. [packages/flutter_adaptive_charts_fs](/packages/flutter_adaptive_charts_fs/README.md)
    1. The Adaptive Card Charting library CHANGELOG is in [packages/flutter_adaptive_charts_fs/CHANGELOG.md](/packages/flutter_adaptive_charts_fs/CHANGELOG.md)
+1. Adaptive Card Media is an extension that plays `Media` elements inside the card. It is implemented in its own package so that the video player and its native plugins are isolated from the core library. [packages/flutter_adaptive_media_fs](/packages/flutter_adaptive_media_fs/README.md)
+   1. The Adaptive Card Media library CHANGELOG is in [packages/flutter_adaptive_media_fs/CHANGELOG.md](/packages/flutter_adaptive_media_fs/CHANGELOG.md)
 1. The Adaptive Card Template library supports merging json data into an Adaptive Card template. It is implemented in its own package [packages/flutter_adaptive_template_fs](/packages/flutter_adaptive_template_fs/README.md)
 
    1. The Adaptive Card Template library CHANGELOG is in [packages/flutter_adaptive_template_fs/CHANGELOG.md](/packages/flutter_adaptive_template_fs/CHANGELOG.md)
@@ -206,14 +209,14 @@ notes in
 
 ## Platform Support
 
-| Platform | Status | Notes                       |
-| -------- | ------ | --------------------------- |
-| Android  | ✅     |                             |
-| iOS      | ✅     |                             |
-| Web      | ✅     |                             |
-| Linux    | ✅     | Only tested on build agents |
-| macOS    | ✅     |                             |
-| Windows  | ✅     | Video Player not supported  |
+| Platform | Status | Notes                                                 |
+| -------- | ------ | ----------------------------------------------------- |
+| Android  | ✅     |                                                       |
+| iOS      | ✅     |                                                       |
+| Web      | ✅     |                                                       |
+| Linux    | ✅     | Only tested on build agents. No inline video playback |
+| macOS    | ✅     |                                                       |
+| Windows  | ✅     | No inline video playback                              |
 
 ## Project Configuration
 

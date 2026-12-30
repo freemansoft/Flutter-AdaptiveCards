@@ -20,3 +20,6 @@ export 'package:flutter_adaptive_cards_fs/src/riverpod/providers.dart';
 /// key generation and other utils used when creating components with our key
 /// generation
 export 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
+
+/// Poster and layout frame for packages that replace the `Media` element.
+export 'package:flutter_adaptive_cards_fs/src/widgets/media_poster.dart';

@@ -2,7 +2,7 @@
 
 A design studio for [flutter_adaptive_cards_fs](/packages/flutter_adaptive_cards_fs/README.md) and [flutter_adaptive_template_fs](/packages/flutter_adaptive_template_fs/README.md).
 
-The preview pane renders merged cards with the core Adaptive Cards library only. Chart element types from [flutter_adaptive_charts_fs](/packages/flutter_adaptive_charts_fs/README.md) are **not** registered in this app—use [widgetbook](/widgetbook/) to preview chart samples.
+The preview pane renders merged cards with the core Adaptive Cards library and plays `Media` elements inline with [flutter_adaptive_media_fs](/packages/flutter_adaptive_media_fs/README.md), except on Windows and Linux, which its player does not support. Chart element types from [flutter_adaptive_charts_fs](/packages/flutter_adaptive_charts_fs/README.md) are **not** registered in this app—use [widgetbook](/widgetbook/) to preview chart samples.
 
 This application contains two panes: a viewer and an editor for adaptive card JSON files, which let you open and render adaptive cards.
 

@@ -14,6 +14,7 @@ Libraries avaiable on pub.dev from this repository include:
 | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | The core of Adaptive Cards is supported via               | [flutter_adaptive_cards_fs](https://pub.dev/packages/flutter_adaptive_cards_fs)           |
 | Supplemental Adaptive Card based charts are supported via | [flutter_adaptive_charts_fs](https://pub.dev/packages/flutter_adaptive_charts_fs)         |
+| Inline video playback for `Media` is supported via        | [flutter_adaptive_media_fs](https://pub.dev/packages/flutter_adaptive_media_fs)           |
 | Templating is supported via the                           | [flutter_adaptive_template_fs](https://pub.dev/packages/flutter_adaptive_template_fs)     |
 | Backend invoke bridge is supported via                    | [flutter_adaptive_cards_host_fs](https://pub.dev/packages/flutter_adaptive_cards_host_fs) |
 

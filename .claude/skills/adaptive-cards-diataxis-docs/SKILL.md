@@ -23,7 +23,7 @@ encodes the framework for *this repo's* published documentation and plugs into t
 
 - Canonical docs at the flat level of `docs/*.md` (e.g. `hostconfig.md`, `reactive-riverpod.md`,
   `Architecture-Overview.md`, `form-inputs.md`).
-- The four package READMEs (`packages/*/README.md`) and their `## Implementation status` sections.
+- The five package READMEs (`packages/*/README.md`) and their `## Implementation status` sections.
 
 **Out of scope (process / decision-record artifacts — do NOT reclassify):**
 

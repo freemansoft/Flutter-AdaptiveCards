@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:adaptive_explorer/src/explorer_card_registry.dart';
 import 'package:adaptive_explorer/src/file_watcher_service.dart';
 import 'package:adaptive_explorer/src/template_manager.dart';
 import 'package:file_picker/file_picker.dart';
@@ -348,6 +349,7 @@ class _HomePageState extends State<HomePage>
             key: ValueKey(jsonEncode(cardData)),
             content: cardData,
             hostConfigs: HostConfigs(),
+            cardTypeRegistry: explorerCardTypeRegistry,
             showDebugJson: false,
             listView: true,
           ),
