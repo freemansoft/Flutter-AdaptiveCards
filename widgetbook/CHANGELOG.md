@@ -3,6 +3,7 @@
 ## [0.18.0]
 
 - Require Dart SDK 3.14 and Flutter 3.50.3.
+- Raise the Android build tooling to the Flutter 3.50.3 template versions: Android Gradle Plugin 9.3.1 (from 9.1.0), Gradle 9.5.0 (from 9.3.1), Kotlin 2.4.20 (from 2.4.0). Flutter 3.50.3 requires Android Gradle Plugin 9.1.1 or later, so `flutter build apk` failed with the previous versions.
 - Migrate to `package:material_ui`; localization delegates come from `GlobalMaterialLocalizations.delegates`. Drop the direct `flutter_localizations` dependency.
 - Drop the `format` dependency; log messages use string interpolation.
 - Point sample card images at `raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/`. The previous `adaptivecards.io/content/*` and `cdn.adaptivecards.io/assets/*` URLs return 404.
