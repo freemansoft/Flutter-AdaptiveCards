@@ -1,3 +1,4 @@
+import 'package:flutter_adaptive_charts_fs/src/charts/chart_semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One entry in a chart legend row.
@@ -16,6 +17,9 @@ class const ChartLegendEntry({
 class const ChartChrome({
   /// The fl_chart (or custom) chart widget.
   required final Widget chart,
+
+  /// Text alternative for the whole chart, including [title] and the legend.
+  required final String? semanticsLabel,
 
   /// Optional chart title from element JSON `title`.
   final String? title,
@@ -76,10 +80,13 @@ class const ChartChrome({
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: children,
+    return ChartSemantics(
+      label: semanticsLabel,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      ),
     );
   }
 }

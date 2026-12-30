@@ -115,6 +115,7 @@ certainly exists.
 | Merged control semantics | `cards/inputs/toggle.dart`, `rating.dart`, `choice_set.dart` |
 | Progress announcement | `cards/elements/progress_bar.dart`, `progress_ring.dart` |
 | Table header role + header-to-cell association | `cards/containers/table.dart` |
+| Chart as one image with a data description | `flutter_adaptive_charts_fs` → `charts/chart_semantics.dart` |
 
 ### Why `Table` annotates instead of merging
 
@@ -189,6 +190,8 @@ Existing suites to extend rather than duplicate:
 - `test/inputs/choice_set_filtered_semantics_test.dart` — filtered choice sets.
 - `test/containers/table_semantics_test.dart` — header cells, header-to-cell
   association, interactive cells staying focusable.
+- `packages/flutter_adaptive_charts_fs/test/charts/chart_semantics_test.dart` — the
+  description of every registered chart type, overlays, locale, long series.
 
 **A new element with a user-visible name, role, or value needs a semantics test.**
 It is the only way these regressions get caught — they are invisible in goldens.
@@ -202,9 +205,10 @@ current widget before acting, since one may already be fixed. Do not treat the
 list as a backlog you must clear in passing, but **do not add to it**, and prefer
 fixing the one you are already touching.
 
-- **`flutter_adaptive_charts_fs` — no semantics anywhere.** A chart is a picture
-  of data with no text alternative. It needs at least a summary label
-  (title + series + notable values).
+- **Long or segmented charts in `flutter_adaptive_charts_fs`** — a chart's
+  description has no library-owned words, so it cannot say that a series over the
+  point limit was shortened (it has an `…`), and a gauge names only the segment
+  its value is in. These wait for `AdaptiveStrings`.
 - **`CompoundButton`** — correctly an `ElevatedButton` (button role) with a
   correctly-unlabeled decorative icon, but `title` and `description` are separate
   `Text` nodes inside it. Verify they merge into one announcement; if they read as

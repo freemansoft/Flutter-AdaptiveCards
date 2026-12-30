@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_extend_fs.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_chrome.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_overlay_mixin.dart';
+import 'package:flutter_adaptive_charts_fs/src/charts/chart_semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,6 +52,9 @@ class AdaptivePieChartState extends ConsumerState<AdaptivePieChart>
   bool _showLegend = false;
   List<ChartLegendEntry> _legendEntries = [];
 
+  /// Parsed data for the text alternative.
+  List<ChartSeries> _series = [];
+
   @override
   void onResolvedChartChanged() {
     _parseData();
@@ -68,11 +72,15 @@ class AdaptivePieChartState extends ConsumerState<AdaptivePieChart>
     _chartTitle = map['title']?.toString();
     _showLegend = map['showLegend'] as bool? ?? false;
     _legendEntries = [];
+    _series = [];
 
     final data = map['data'];
     sections = [];
 
     if (data is List) {
+      final spokenPoints = <ChartPoint>[];
+      _series.add(ChartSeries(points: spokenPoints));
+
       for (final item in data) {
         final double value = (item['value'] as num? ?? item['y'] as num? ?? 0)
             .toDouble();
@@ -81,6 +89,8 @@ class AdaptivePieChartState extends ConsumerState<AdaptivePieChart>
             item['title']?.toString() ??
             item['x']?.toString() ??
             '';
+        spokenPoints.add(ChartPoint(x: sliceTitle, value: value));
+
         final String? colorStr = item['color']?.toString();
         final Color fallback = palette[sections.length % palette.length];
         final Color color = styleResolver.resolveChartColor(
@@ -136,6 +146,11 @@ class AdaptivePieChartState extends ConsumerState<AdaptivePieChart>
         adaptiveMap: adaptiveMap,
         child: ChartChrome(
           title: _chartTitle,
+          semanticsLabel: describeChart(
+            format: ChartValueFormatter.of(context),
+            title: _chartTitle,
+            series: _series,
+          ),
           legendEntries: _showLegend ? _legendEntries : const [],
           chart: SizedBox(
             height: layout.height,

@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_extend_fs.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_chrome.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_overlay_mixin.dart';
+import 'package:flutter_adaptive_charts_fs/src/charts/chart_semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -93,6 +94,9 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
   bool _showLegend = false;
   List<ChartLegendEntry> _legendEntries = [];
 
+  /// Parsed data for the text alternative.
+  List<ChartSeries> _series = [];
+
   @override
   void onResolvedChartChanged() {
     _parseData();
@@ -110,6 +114,7 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
     _showBarValues = map['showBarValues'] as bool? ?? false;
     _showLegend = map['showLegend'] as bool? ?? false;
     _legendEntries = [];
+    _series = [];
 
     final data = map['data'];
     barGroups = [];
@@ -151,14 +156,28 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
           );
         }
 
+        final spokenPoints = <ChartPoint>[];
+        _series.add(
+          ChartSeries(
+            name: firstAuthoredText([
+              series['legend']?.toString(),
+              series['title']?.toString(),
+            ]),
+            points: spokenPoints,
+          ),
+        );
+
         for (final point in points) {
-          final String x =
-              (point['legend'] ?? point['x'])?.toString() ?? 'Unknown';
+          final String? category = (point['legend'] ?? point['x'])?.toString();
+          final num y = (point['value'] ?? point['y'] ?? 0) as num;
+          spokenPoints.add(ChartPoint(x: category, value: y.toDouble()));
+
+          final String x = category ?? 'Unknown';
           if (!pivotData.containsKey(x)) {
             pivotData[x] = [];
           }
           pivotData[x]!.add({
-            'y': point['value'] ?? point['y'] ?? 0,
+            'y': y,
             'color': point['color'] ?? series['color'],
             'fallbackColor': seriesColor,
           });
@@ -237,6 +256,9 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
         xIndex++;
       });
     } else {
+      final spokenPoints = <ChartPoint>[];
+      _series.add(ChartSeries(points: spokenPoints));
+
       final Map<String, List<Map<String, dynamic>>> groupedData = {};
       for (final item in data) {
         final String x = item['x']?.toString() ?? 'Unknown';
@@ -251,6 +273,7 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
 
         for (final item in items) {
           final double val = (item['y'] as num? ?? 0).toDouble();
+          spokenPoints.add(ChartPoint(x: item['x']?.toString(), value: val));
           if (val > maxY) maxY = val;
           if (val > groupMax) groupMax = val;
           final String? colorStr = item['color']?.toString();
@@ -349,6 +372,13 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
         adaptiveMap: adaptiveMap,
         child: ChartChrome(
           title: _chartTitle,
+          semanticsLabel: describeChart(
+            format: ChartValueFormatter.of(context),
+            title: _chartTitle,
+            xAxisTitle: _xAxisTitle,
+            yAxisTitle: _yAxisTitle,
+            series: _series,
+          ),
           legendEntries: _showLegend ? _legendEntries : const [],
           chart: SizedBox(
             height: layout.height,

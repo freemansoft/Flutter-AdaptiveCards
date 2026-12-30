@@ -35,6 +35,22 @@ double normalizeGaugeValue(double value, double min, double max) {
   return ((value - min) / (max - min)).clamp(0.0, 1.0);
 }
 
+/// The segment the needle points into at [fraction] of the arc, or null when
+/// none is drawn there.
+///
+/// A needle on a border belongs to the segment that starts there.
+GaugeSegment? gaugeSegmentAt(List<GaugeSegment> segments, double fraction) {
+  final drawn = segments.where((segment) => segment.size > 0).toList();
+  final totalSize = drawn.fold<double>(0, (sum, s) => sum + s.size);
+  var end = 0.0;
+  for (final segment in drawn) {
+    end += segment.size / totalSize;
+    // Tolerates rounding error in the running sum.
+    if (fraction < end - 1e-9) return segment;
+  }
+  return drawn.lastOrNull;
+}
+
 /// Converts a normalized fraction to an angle in radians on the semicircular
 /// gauge.
 ///

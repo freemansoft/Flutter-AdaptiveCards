@@ -102,6 +102,7 @@ Microsoft does **not** define a separate `Chart.VerticalBar.Stacked` type; stack
 | `title`                     | ✅     | Rendered via ChartChrome on bar, line, pie, donut, and gauge                                                                                                                                                                                             |
 | `xAxisTitle` / `yAxisTitle` | ✅     | Bar and line charts (fl_chart axis titles)                                                                                                                                                                                                               |
 | `showBarValues`             | ✅     | Vertical and horizontal bar charts                                                                                                                                                                                                                       |
+| Screen reader description   | ✅     | All chart types — see [Accessibility](#accessibility)                                                                                                                                                                                                    |
 | `showLegend`                | ✅     | Pie, donut, gauge segment legend; bar/line when enabled                                                                                                                                                                                                  |
 | `targetWidth`               | ❌     | Responsive layout not implemented                                                                                                                                                                                                                        |
 | `grid.area`                 | ❌     | `Layout.AreaGrid` placement not implemented                                                                                                                                                                                                              |
@@ -112,6 +113,8 @@ Microsoft does **not** define a separate `Chart.VerticalBar.Stacked` type; stack
 ### Known gaps
 
 `Chart.Gauge`, chart chrome (`ChartChrome`: title, legend, axis labels), and `colorSet` palettes are **implemented**. The remaining cross-cutting chart gaps — responsive `targetWidth`, `grid.area` placement, and block `height: stretch` — are listed in the **Chart property gaps** table above.
+
+The screen reader description contains no words of its own, so it does not say that a long series was shortened (it has an `…` where points were left out), and a gauge does not name the segments its value is outside of.
 
 ## Getting started
 
@@ -208,6 +211,25 @@ Bar, line, pie, donut, and gauge elements support Teams chart chrome properties:
 - `showLegend` — legend for pie, donut, and gauge segments
 
 These are rendered by the shared `ChartChrome` wrapper in this package.
+
+## Accessibility
+
+A screen reader announces a chart as a single image. Its description is built from the card's own text and values, so there is nothing to translate:
+
+| Chart              | Example announcement                                          |
+| ------------------ | ------------------------------------------------------------- |
+| Bar                | Fruit / Kind: Sales / Pear: 59, Banana: 1,292.5               |
+| Grouped or stacked | Usage / Outlook / Mon: 24, Tue: 27 / Teams / Mon: 9, Tue: 100 |
+| Line               | Trend / Visits / Jan 5, 2026: 10, Jan 6, 2026: 12             |
+| Pie, donut         | Share / Cat A: 30, Cat B: 70                                  |
+| Gauge              | Performance / 75%, On target / Q1 target                      |
+
+`/` marks a line break. The second line of the bar example is `xAxisTitle: yAxisTitle`, in the same order as the points that follow.
+
+- **Give every chart a `title` and every series a `legend`** (`series` on line charts). Placeholder names the chart draws for missing ones, such as `Series 1`, are not announced.
+- **Long charts are shortened.** Above 24 points in total, each series gives its first, lowest, highest, and last point in chart order, with `…` where points were left out: `1: 50, …, 20: 2, …, 40: 99, …, 60: 50`. If readers need every value, put them in a `Table` next to the chart.
+- **Values follow the app locale.** Register `GlobalMaterialLocalizations.delegates` for translated dates. Bar and slice labels are the author's text and are read as written, even when they look like dates.
+- **Overlays are included.** `setChartData` and `patchChartProperties` update the description along with the chart.
 
 ## Usage
 

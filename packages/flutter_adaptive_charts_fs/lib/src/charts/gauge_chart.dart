@@ -1,5 +1,6 @@
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_extend_fs.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_overlay_mixin.dart';
+import 'package:flutter_adaptive_charts_fs/src/charts/chart_semantics.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/gauge_painter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -110,6 +111,29 @@ class AdaptiveGaugeChartState extends ConsumerState<AdaptiveGaugeChart>
     return segments;
   }
 
+  /// The value sits beside its segment, which is otherwise only a color.
+  String? _describe(ChartValueFormatter format) {
+    final reading = switch (_valueFormat) {
+      GaugeValueFormat.percentage => format.percent(
+        normalizeGaugeValue(_value, _min, _max),
+      ),
+      GaugeValueFormat.fraction =>
+        '${format.number(_value.roundToDouble())}'
+            '/${format.number(_max.roundToDouble())}',
+    };
+    final segment = firstAuthoredText([
+      gaugeSegmentAt(
+        _segments,
+        normalizeGaugeValue(_value, _min, _max),
+      )?.legend,
+    ]);
+    return joinChartLines([
+      _title,
+      if (segment == null) reading else '$reading, $segment',
+      _subLabel,
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     listenForChartOverlayChanges();
@@ -150,6 +174,7 @@ class AdaptiveGaugeChartState extends ConsumerState<AdaptiveGaugeChart>
         adaptiveMap: adaptiveMap,
         child: _GaugeChrome(
           title: _title,
+          semanticsLabel: _describe(ChartValueFormatter.of(context)),
           showLegend: _showLegend,
           segments: _segments,
           chart: chart,
@@ -162,6 +187,7 @@ class AdaptiveGaugeChartState extends ConsumerState<AdaptiveGaugeChart>
 /// Title, chart body, and optional segment legend (inline chrome wrapper).
 class const _GaugeChrome({
   required final String? title,
+  required final String? semanticsLabel,
   required final bool showLegend,
   required final List<GaugeSegment> segments,
   required final Widget chart,
@@ -195,20 +221,23 @@ class const _GaugeChrome({
         )
         .toList();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (titleText != null && titleText.isNotEmpty) ...[
-          Text(
-            titleText,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
+    return ChartSemantics(
+      label: semanticsLabel,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (titleText != null && titleText.isNotEmpty) ...[
+            Text(
+              titleText,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+          ],
+          chart,
+          if (showLegend && legendEntries.isNotEmpty)
+            Wrap(children: legendEntries),
         ],
-        chart,
-        if (showLegend && legendEntries.isNotEmpty)
-          Wrap(children: legendEntries),
-      ],
+      ),
     );
   }
 }
