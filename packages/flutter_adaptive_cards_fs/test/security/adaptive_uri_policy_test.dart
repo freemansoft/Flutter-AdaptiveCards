@@ -170,4 +170,83 @@ void main() {
       );
     });
   });
+
+  group('URLs that a browser rewrites', () {
+    const relative = AdaptiveUriPolicy(allowedSchemes: {'https', 'http', ''});
+
+    // Each of these reaches 127.0.0.1 or localhost in a browser.
+    for (final (name, url) in [
+      ('full-width digits', 'http://\uff11\uff12\uff17.0.0.1/a.png'),
+      ('percent-encoded', 'http://%EF%BC%91%EF%BC%92%EF%BC%97.0.0.1/a.png'),
+      ('circled digits', 'http://\u2460\u2461\u2466.0.0.1/a.png'),
+      ('mathematical digits', 'http://\u{1d7cf}\u{1d7d0}\u{1d7d5}.0.0.1/a.png'),
+      ('ideographic full stops', 'http://127\u30020\u30020\u30021/a.png'),
+      ('a soft hyphen', 'http://127.0.0.1\u00ad/a.png'),
+      ('a circled letter', 'http://\u24dbocalhost/a.png'),
+      ('a long s', 'http://localho\u017ft/a.png'),
+    ]) {
+      test('denies a host written with $name', () {
+        expect(
+          policy.validate(url),
+          isA<AdaptiveUriDenied>().having(
+            (denied) => denied.reason,
+            'reason',
+            contains('look-alike'),
+          ),
+        );
+        expect(
+          const AdaptiveUriPolicy(allowLoopback: true).validate(url),
+          isA<AdaptiveUriDenied>(),
+        );
+        expect(
+          AdaptiveUriPolicy.development.validate(url),
+          isA<AdaptiveUriAllowed>(),
+        );
+      });
+    }
+
+    for (final host in [
+      'b\u00fccher.example',
+      '\u4f8b\u3048.jp',
+      '\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444',
+      'x.verm\u00f6gensberater',
+      '\u2603.example',
+    ]) {
+      test('allows the international host $host', () {
+        expect(
+          policy.validate('https://$host/a.png'),
+          isA<AdaptiveUriAllowed>(),
+        );
+      });
+    }
+
+    for (final url in [
+      'http://127\t.0.0.1/a.png',
+      'http://127\n.0.0.1/a.png',
+      '/\t/127.0.0.1/a.png',
+      '\u0001//127.0.0.1/a.png',
+    ]) {
+      test('denies control characters in ${Uri.encodeFull(url)}', () {
+        expect(policy.validate(url), isA<AdaptiveUriDenied>());
+        expect(relative.validate(url), isA<AdaptiveUriDenied>());
+      });
+    }
+
+    for (final url in [
+      '///127.0.0.1/a.png',
+      '////127.0.0.1/a.png',
+      r'/\/127.0.0.1/a.png',
+      r'\\\127.0.0.1/a.png',
+    ]) {
+      test('does not treat $url as relative', () {
+        expect(relative.validate(url), isA<AdaptiveUriDenied>());
+      });
+    }
+
+    test('allows relative paths that stay on the page host', () {
+      for (final url in ['/a.png', 'a//b.png', './a.png', '../a.png?x=//y']) {
+        expect(relative.validate(url), isA<AdaptiveUriAllowed>(), reason: url);
+      }
+    });
+  });
 }
