@@ -54,7 +54,10 @@ jobs:
           fi
         working-directory: ./widgetbook
 
-      # Runs after pub get so the very_good_analysis include in
-      # analysis_options.yaml resolves; see packages-validate.yml.
+      # Needs pub get, so the very_good_analysis include in
+      # analysis_options.yaml resolves; see packages-validate.yml. Last so a
+      # formatting failure never hides another result, and runs even when an
+      # earlier check fails so it is never hidden either.
       - name: Check Dart formatting
+        if: ${{ !cancelled() }}
         run: dart format --output=none --set-exit-if-changed widgetbook/
