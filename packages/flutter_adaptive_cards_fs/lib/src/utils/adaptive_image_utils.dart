@@ -40,18 +40,72 @@ class AdaptiveImageUtils {
     String? semanticsLabel,
     required AdaptiveUriPolicy? uriPolicy,
   }) {
+    return _load(
+          url,
+          width: width,
+          height: height,
+          fit: fit,
+          color: color,
+          semanticsLabel: semanticsLabel,
+          uriPolicy: uriPolicy,
+        ) ??
+        Icon(
+          Icons.broken_image,
+          size: width ?? height,
+          color: color,
+          semanticLabel: semanticsLabel,
+        );
+  }
+
+  /// Returns an image that is decoration, such as an icon or a background, or
+  /// null when [uriPolicy] denies [url].
+  ///
+  /// The image is left out of the semantics tree. Lay out as if the card had
+  /// no image when this returns null: a broken-image icon would draw attention
+  /// to something that carries no content.
+  static Widget? getDecorativeImage(
+    String url, {
+    double? width,
+    double? height,
+    BoxFit fit = BoxFit.contain,
+    required AdaptiveUriPolicy? uriPolicy,
+  }) {
+    return _load(
+      url,
+      width: width,
+      height: height,
+      fit: fit,
+      uriPolicy: uriPolicy,
+    );
+  }
+
+  /// Returns an [ImageProvider] for [url] (memory or network).
+  ///
+  /// A URL that [uriPolicy] denies yields a transparent 1×1 image.
+  static ImageProvider getImageProvider(
+    String url, {
+    required AdaptiveUriPolicy? uriPolicy,
+  }) {
+    final dataBytes = _dataImageBytes(url);
+    if (dataBytes != null) return MemoryImage(dataBytes);
+    if (_isDenied(url, uriPolicy)) return MemoryImage(_transparentPixelPng);
+    return NetworkImage(url);
+  }
+
+  /// The widget that loads [url], or null when [uriPolicy] denies it.
+  static Widget? _load(
+    String url, {
+    double? width,
+    double? height,
+    BoxFit fit = BoxFit.contain,
+    Color? color,
+    String? semanticsLabel,
+    required AdaptiveUriPolicy? uriPolicy,
+  }) {
     // Never substitute a placeholder string for a missing label. An image
     // without one is decorative and must be excluded explicitly: a null label
     // alone still leaves an unnamed image node in the semantics tree.
     final isDecorative = semanticsLabel == null || semanticsLabel.isEmpty;
-    if (_isDenied(url, uriPolicy)) {
-      return Icon(
-        Icons.broken_image,
-        size: width ?? height,
-        color: color,
-        semanticLabel: semanticsLabel,
-      );
-    }
     final dataBytes = _dataImageBytes(url);
     if (dataBytes != null) {
       return Image.memory(
@@ -64,6 +118,8 @@ class AdaptiveImageUtils {
         excludeFromSemantics: isDecorative,
       );
     }
+
+    if (_isDenied(url, uriPolicy)) return null;
 
     if (url.toLowerCase().contains('.svg')) {
       return SvgPicture.network(
@@ -102,51 +158,21 @@ class AdaptiveImageUtils {
     }
   }
 
-  /// Returns an image that is decoration, such as an icon or a background, or
-  /// null when [uriPolicy] denies [url].
-  ///
-  /// The image is left out of the semantics tree. Lay out as if the card had
-  /// no image when this returns null: a broken-image icon would draw attention
-  /// to something that carries no content.
-  static Widget? getDecorativeImage(
-    String url, {
-    double? width,
-    double? height,
-    BoxFit fit = BoxFit.contain,
-    required AdaptiveUriPolicy? uriPolicy,
-  }) {
-    if (_isDenied(url, uriPolicy)) return null;
-    return getImage(
-      url,
-      width: width,
-      height: height,
-      fit: fit,
-      uriPolicy: uriPolicy,
-    );
-  }
-
-  /// Returns an [ImageProvider] for [url] (memory or network).
-  ///
-  /// A URL that [uriPolicy] denies yields a transparent 1×1 image.
-  static ImageProvider getImageProvider(
-    String url, {
-    required AdaptiveUriPolicy? uriPolicy,
-  }) {
-    final dataBytes = _dataImageBytes(url);
-    if (dataBytes != null) return MemoryImage(dataBytes);
-    if (_isDenied(url, uriPolicy)) return MemoryImage(_transparentPixelPng);
-    return NetworkImage(url);
-  }
-
   static bool _isDenied(String url, AdaptiveUriPolicy? uriPolicy) =>
-      uriPolicy != null &&
-      _dataImageBytes(url) == null &&
-      uriPolicy.validate(url) is AdaptiveUriDenied;
+      uriPolicy != null && uriPolicy.validate(url) is AdaptiveUriDenied;
 
-  /// The bytes of a `data:image/` [url], or null for any other URL.
+  /// The bytes of a `data:image/` [url], or null for any other URL and for
+  /// malformed data.
   static Uint8List? _dataImageBytes(String url) {
     if (!url.startsWith('data:image/')) return null;
-    if (url.contains('base64,')) return base64Decode(url.split('base64,')[1]);
-    return Uri.tryParse(url)?.data?.contentAsBytes();
+    if (!url.contains('base64,')) {
+      return Uri.tryParse(url)?.data?.contentAsBytes();
+    }
+    try {
+      // Browsers accept base64 without padding, which normalize restores.
+      return base64Decode(base64.normalize(url.split('base64,')[1]));
+    } on FormatException {
+      return null;
+    }
   }
 }

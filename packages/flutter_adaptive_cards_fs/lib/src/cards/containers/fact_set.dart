@@ -133,7 +133,8 @@ class AdaptiveFactSetState extends ConsumerState<AdaptiveFactSet>
                           child: ExcludeSemantics(
                             child: MarkdownBody(
                               data: fact.value,
-                              imageBuilder: markdownImageBuilder(fact.value),
+                              inlineSyntaxes: [MarkdownImageSyntax()],
+                              imageBuilder: buildMarkdownImage,
                               styleSheet: loadMarkdownStyleSheet(
                                 resolver: resolver,
                                 context: context,

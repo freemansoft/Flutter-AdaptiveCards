@@ -190,7 +190,8 @@ class AdaptiveTextBlockState extends ConsumerState<AdaptiveTextBlock>
       //maxLines: maxLines,
       data: text,
       styleSheet: loadMarkdownStyleSheet(context),
-      imageBuilder: markdownImageBuilder(text),
+      inlineSyntaxes: [MarkdownImageSyntax()],
+      imageBuilder: buildMarkdownImage,
       onTapLink: (text, href, title) {
         if (href != null) {
           action.tap(

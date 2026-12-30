@@ -11,16 +11,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`AdaptiveUriPolicy` now applies to every image a card can load.** Earlier releases applied it to the `Image` element only, so other image properties could request any host, including private and loopback addresses. These places now follow the policy: `backgroundImage` on the card, `Container`, `Column`, `ColumnSet`, and `TableCell`; `iconUrl` on actions, `Badge`, and `CompoundButton`; the `Media` `poster`; `authentication` button images; and images in the Markdown of `TextBlock` and `FactSet` values.
   - **What is blocked by default:** images on loopback or private-network hosts, such as `http://localhost/...` or `http://192.168.1.10/...`, and URLs that are not `http`, `https`, or `data:image/`. Relative URLs are in the second group. Images on other hosts load as before.
-  - **How to allow them:** pass `uriPolicy` to `RawAdaptiveCard`, or wrap the card in `InheritedAdaptiveCardSecurityPolicy`. Use `AdaptiveUriPolicy(allowPrivateHosts: true)` for private hosts, `allowLoopback: true` for loopback, or `AdaptiveUriPolicy.development` for both during development. A policy that sets `allowedHosts` now also limits these images to those hosts.
-  - **What a blocked image looks like:** backgrounds, icons, and the poster behind a play button are left out. Markdown images and a poster without a play button show a broken-image icon, as `Image` does.
+  - **How to allow them:** pass `uriPolicy` to `AdaptiveCardsCanvas` or `RawAdaptiveCard`, or wrap the card in `InheritedAdaptiveCardSecurityPolicy`. Use `AdaptiveUriPolicy(allowPrivateHosts: true)` for private hosts, `allowLoopback: true` for loopback, or `AdaptiveUriPolicy.development` for both during development. For relative URLs, as in a web app that serves its own images, include an empty string in `allowedSchemes`. A policy that sets `allowedHosts` now also limits these images to those hosts.
+  - **What a blocked image looks like:** backgrounds, icons, and the poster behind a play button are left out. Markdown images and a poster without a play button show a broken-image icon, as `Image` does. A blocked sign-in button image leaves an empty space.
   - The HostConfig `media.defaultPoster` comes from the host app and is not checked.
+- `AdaptiveUriPolicy` recognizes more notations of loopback and private addresses. `http://0.0.0.0`, `http://localhost.` with a trailing dot, short and numeric IPv4 forms such as `127.1`, and most IPv6 addresses passed the check. It now also blocks `*.localhost`, carrier-grade NAT addresses (`100.64.0.0/10`), and IPv6 unique local and link-local addresses. This applies to every URL the policy checks, including links and card fetches. `allowLoopback` and `allowPrivateHosts` permit them.
+- `AdaptiveCardsCanvas.network` applies its `uriPolicy` and `fetchPolicy` to the card it renders. It used them only to fetch the card JSON. All other `AdaptiveCardsCanvas` constructors accept the same two parameters.
 - Cards opened by `Action.Popover` and `Action.OpenUrlDialog` use the `uriPolicy` and `fetchPolicy` of the card that opened them. They used the default policies when the host set its own around a single card.
 
 ### Changed 0.19.0
 
-- Markdown images announce their alt text, and one without alt text is left out of the semantics tree. They were exposed as unnamed images. SVG URLs now render, and an image that fails to load shows the same error placeholder as `Image` instead of nothing.
+- Markdown images in `TextBlock` announce their alt text, and one without alt text is left out of the semantics tree. They were exposed as unnamed images. SVG URLs now render, and an image that fails to load shows the same error placeholder as `Image` instead of nothing.
 - Markdown images no longer read local files (`file:` URLs and bare paths). `resource:` images, which name a bundled asset, load only when the policy's `allowedSchemes` contains `resource`.
 - An action `iconUrl` of the form `icon:<name>` with an unknown name shows the title only, instead of an error placeholder inside the button.
+
+### Fixed 0.19.0
+
+- A malformed base64 `data:` image is treated as a blocked image. It threw while the card was building, which replaced a whole `Container` when the image was its background. Base64 without padding is accepted.
+- The placeholder for an image that fails to load shrinks to fit the image's box. It overflowed small boxes such as icons.
 
 ## [0.18.0]
 

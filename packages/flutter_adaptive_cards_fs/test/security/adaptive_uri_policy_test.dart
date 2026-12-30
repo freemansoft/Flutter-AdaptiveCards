@@ -61,11 +61,113 @@ void main() {
       expect(telResult, isA<AdaptiveUriAllowed>());
     });
 
+    test('permits relative URLs when allowedSchemes has an empty string', () {
+      const relative = AdaptiveUriPolicy(allowedSchemes: {'https', ''});
+      expect(policy.validate('/images/a.png'), isA<AdaptiveUriDenied>());
+      expect(relative.validate('/images/a.png'), isA<AdaptiveUriAllowed>());
+      expect(
+        relative.validate('//192.168.1.1/a.png'),
+        isA<AdaptiveUriDenied>(),
+      );
+    });
+
     test('denies mailto when not in allowedSchemes', () {
       const policy = AdaptiveUriPolicy.standard;
       final result = policy.validate('mailto:someone@example.com');
       expect(result, isA<AdaptiveUriDenied>());
       expect((result as AdaptiveUriDenied).reason, contains('scheme'));
+    });
+  });
+
+  group('literal addresses in other notations', () {
+    const loopback = [
+      'localhost.',
+      'LOCALHOST',
+      'app.localhost',
+      '127.0.0.1.',
+      '0.0.0.0',
+      '127.1',
+      '2130706433',
+      '0x7f000001',
+      '0x7f.0.0.1',
+      '0177.0.0.1',
+      '[::]',
+      '[0:0:0:0:0:0:0:1]',
+      '[::ffff:127.0.0.1]',
+      '[::ffff:7f00:1]',
+      '[64:ff9b::7f00:1]',
+    ];
+    const private = [
+      '10.1',
+      '3232235777', // 192.168.1.1
+      '192.168.1.1.',
+      '100.64.0.1',
+      '[fd00::1]',
+      '[fe80::1]',
+      '[::ffff:192.168.1.1]',
+    ];
+
+    for (final host in loopback) {
+      test('denies $host as loopback', () {
+        final url = 'http://$host/a.png';
+        expect(
+          policy.validate(url),
+          isA<AdaptiveUriDenied>().having(
+            (denied) => denied.reason,
+            'reason',
+            contains('loopback'),
+          ),
+        );
+        expect(
+          const AdaptiveUriPolicy(allowLoopback: true).validate(url),
+          isA<AdaptiveUriAllowed>(),
+        );
+      });
+    }
+
+    for (final host in private) {
+      test('denies $host as private', () {
+        final url = 'http://$host/a.png';
+        expect(
+          policy.validate(url),
+          isA<AdaptiveUriDenied>().having(
+            (denied) => denied.reason,
+            'reason',
+            contains('private'),
+          ),
+        );
+        expect(
+          const AdaptiveUriPolicy(allowPrivateHosts: true).validate(url),
+          isA<AdaptiveUriAllowed>(),
+        );
+      });
+    }
+
+    for (final host in [
+      '8.8.8.8',
+      '100.128.0.1',
+      '172.32.0.1',
+      '[2606:4700::1111]',
+      'example.com.',
+      '127.example.com',
+      'localhost.example.com',
+      '10.0.0.1.example.com',
+      'fd00.example.com',
+    ]) {
+      test('allows the public host $host', () {
+        expect(
+          policy.validate('https://$host/a.png'),
+          isA<AdaptiveUriAllowed>(),
+        );
+      });
+    }
+
+    test('matches allowedHosts with or without a trailing dot', () {
+      const listed = AdaptiveUriPolicy(allowedHosts: {'example.com'});
+      expect(
+        listed.validate('https://example.com./a.png'),
+        isA<AdaptiveUriAllowed>(),
+      );
     });
   });
 }

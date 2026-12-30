@@ -39,6 +39,31 @@ void main() {
     expect((widget as Image).image, isA<MemoryImage>());
   });
 
+  test('a malformed data: image is denied instead of throwing', () {
+    const url = 'data:image/png;base64,!!!';
+    const uriPolicy = AdaptiveUriPolicy.standard;
+    expect(
+      AdaptiveImageUtils.getImage(url, uriPolicy: uriPolicy),
+      isA<Icon>(),
+    );
+    expect(
+      AdaptiveImageUtils.getDecorativeImage(url, uriPolicy: uriPolicy),
+      isNull,
+    );
+    expect(
+      AdaptiveImageUtils.getImageProvider(url, uriPolicy: uriPolicy),
+      isA<MemoryImage>(),
+    );
+  });
+
+  test('a base64 data: image without padding loads', () {
+    final widget = AdaptiveImageUtils.getImage(
+      'data:image/png;base64,iVBORw0KGgo',
+      uriPolicy: AdaptiveUriPolicy.standard,
+    );
+    expect((widget as Image).image, isA<MemoryImage>());
+  });
+
   test('getImageProvider returns a memory fallback for a denied URL', () {
     final provider = AdaptiveImageUtils.getImageProvider(
       'http://127.0.0.1/secret.png',

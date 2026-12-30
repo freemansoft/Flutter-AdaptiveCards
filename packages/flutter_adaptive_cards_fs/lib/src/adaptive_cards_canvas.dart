@@ -122,13 +122,16 @@ class AdaptiveCardsCanvas extends StatefulWidget {
     this.supportMarkdown = true,
     this.brightnessMode = AdaptiveCardBrightnessMode.auto,
     this.currentUserId,
+    this.uriPolicy,
+    this.fetchPolicy,
     required this.hostConfigs,
   });
 
   /// Convenience constructor for remote card JSON.
   ///
-  /// [uriPolicy] / [fetchPolicy] guard the remote fetch against SSRF and
-  /// oversized responses; they default to the production-safe presets.
+  /// [uriPolicy] / [fetchPolicy] also guard the fetch of the card itself
+  /// against SSRF and oversized responses. That fetch uses the production-safe
+  /// presets when they are null.
   new network({
     super.key,
     this.placeholder,
@@ -142,13 +145,13 @@ class AdaptiveCardsCanvas extends StatefulWidget {
     this.supportMarkdown = true,
     this.brightnessMode = AdaptiveCardBrightnessMode.auto,
     this.currentUserId,
-    AdaptiveUriPolicy uriPolicy = AdaptiveUriPolicy.standard,
-    AdaptiveFetchPolicy fetchPolicy = AdaptiveFetchPolicy.standard,
+    this.uriPolicy,
+    this.fetchPolicy,
     required this.hostConfigs,
   }) : adaptiveCardContentProvider = NetworkAdaptiveCardContentProvider(
          url: url,
-         uriPolicy: uriPolicy,
-         fetchPolicy: fetchPolicy,
+         uriPolicy: uriPolicy ?? AdaptiveUriPolicy.standard,
+         fetchPolicy: fetchPolicy ?? AdaptiveFetchPolicy.standard,
        );
 
   /// Convenience constructor for asset-backed card JSON.
@@ -165,6 +168,8 @@ class AdaptiveCardsCanvas extends StatefulWidget {
     this.supportMarkdown = true,
     this.brightnessMode = AdaptiveCardBrightnessMode.auto,
     this.currentUserId,
+    this.uriPolicy,
+    this.fetchPolicy,
     required this.hostConfigs,
   }) : adaptiveCardContentProvider = AssetAdaptiveCardContentProvider(
          path: assetPath,
@@ -184,6 +189,8 @@ class AdaptiveCardsCanvas extends StatefulWidget {
     this.supportMarkdown = true,
     this.brightnessMode = AdaptiveCardBrightnessMode.auto,
     this.currentUserId,
+    this.uriPolicy,
+    this.fetchPolicy,
     required this.hostConfigs,
   }) : adaptiveCardContentProvider = MemoryAdaptiveCardContentProvider(
          content: content,
@@ -203,6 +210,8 @@ class AdaptiveCardsCanvas extends StatefulWidget {
     this.supportMarkdown = true,
     this.brightnessMode = AdaptiveCardBrightnessMode.auto,
     this.currentUserId,
+    this.uriPolicy,
+    this.fetchPolicy,
     required this.hostConfigs,
   }) : adaptiveCardContentProvider = JsonAdaptiveCardContentProvider(
          jsonString: jsonString,
@@ -244,6 +253,16 @@ class AdaptiveCardsCanvas extends StatefulWidget {
 
   /// Current user id for root `refresh.userIds` auto-refresh gating.
   final String? currentUserId;
+
+  /// Policy for the URLs inside the card, such as links and images.
+  ///
+  /// Null uses the nearest `InheritedAdaptiveCardSecurityPolicy`, or
+  /// [AdaptiveUriPolicy.standard]. Pass [AdaptiveUriPolicy.development] when a
+  /// card under development refers to a server on this machine.
+  final AdaptiveUriPolicy? uriPolicy;
+
+  /// Limits for fetches that the card starts. Null behaves as for [uriPolicy].
+  final AdaptiveFetchPolicy? fetchPolicy;
 
   /// Light/dark HostConfig pair that drives theming for this card.
   final HostConfigs hostConfigs;
@@ -352,6 +371,8 @@ class _AdaptiveCardsCanvasState extends State<AdaptiveCardsCanvas> {
       brightnessMode: widget.brightnessMode,
       currentUserId: widget.currentUserId,
       hostConfigs: widget.hostConfigs,
+      uriPolicy: widget.uriPolicy,
+      fetchPolicy: widget.fetchPolicy,
     );
   }
 }

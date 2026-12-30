@@ -209,7 +209,7 @@ void main() {
 
   for (final MapEntry(key: place, value: cardWith) in _places.entries) {
     group(place, () {
-      for (final host in ['192.168.1.1', '127.0.0.1', 'localhost']) {
+      for (final host in ['192.168.1.1', '127.0.0.1', 'localhost', '0.0.0.0']) {
         testWidgets('does not request $host by default', (tester) async {
           await _pumpCard(tester, cardWith('http://$host/a.png'));
 
@@ -386,6 +386,45 @@ void main() {
       expect(tester.getSize(find.byType(Image)), const Size(30, 20));
     });
 
+    testWidgets('keep each size when the text could confuse them', (
+      tester,
+    ) async {
+      await _pumpCard(
+        tester,
+        textBlock(
+          '![a](HTTPS://Example.com/a.png#30x20) '
+          '![b](https://example.com/b.png#30x20) '
+          '![c](https://example.com/b.png#60x40) '
+          '![d](<https://example.com/a b.png#50x10>) '
+          '![e](https://example.com/e.png) https://example.com/e.png#99x99',
+        ),
+      );
+
+      expect(
+        tester
+            .widgetList<Image>(find.byType(Image))
+            .map((image) => (image.width, image.height)),
+        [(30, 20), (30, 20), (60, 40), (50, 10), (null, null)],
+      );
+    });
+
+    testWidgets('keep the link around an image', (tester) async {
+      final opened = <String>[];
+      await tester.pumpWidget(
+        getTestWidgetFromMap(
+          title: 'linked image',
+          map: textBlock(
+            '[![logo](https://example.com/a.png#30x20)](https://example.com/x)',
+          ),
+          onOpenUrl: (invoke) => opened.add(invoke.url),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Image));
+
+      expect(opened, ['https://example.com/x']);
+    });
+
     testWidgets('do not read local files', (tester) async {
       await _pumpCard(tester, textBlock('![pic](file:///etc/a.png)'));
 
@@ -454,20 +493,118 @@ void main() {
     });
   }
 
-  test('library code loads images only through AdaptiveImageUtils', () {
-    // Matches constructors that request a URL, and MarkdownBody, which does so
-    // unless it is given an imageBuilder.
-    final direct = RegExp(
-      r'\b(Image\.network|NetworkImage|SvgPicture\.network|FadeInImage[.\w]*)\('
-      r'|\bMarkdownBody\((?![\s\S]{0,400}markdownImageBuilder\()',
+  testWidgets('a malformed data: background keeps the container content', (
+    tester,
+  ) async {
+    await _pumpCard(
+      tester,
+      _places['Container backgroundImage']!('data:image/png;base64,!!!'),
     );
-    final offenders = Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((file) => file.path.endsWith('.dart'))
-        .where((file) => !file.path.endsWith('adaptive_image_utils.dart'))
-        .where((file) => direct.hasMatch(file.readAsStringSync()))
-        .map((file) => file.path);
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('Hello', findRichText: true), findsOneWidget);
+  });
+
+  group('AdaptiveCardsCanvas uriPolicy reaches the rendered card', () {
+    final card = _places['Badge iconUrl']!('http://localhost/a.png');
+    final canvases = <String, AdaptiveCardsCanvas Function()>{
+      'default': () => AdaptiveCardsCanvas(
+        adaptiveCardContentProvider: MemoryAdaptiveCardContentProvider(
+          content: card,
+        ),
+        hostConfigs: HostConfigs(),
+        uriPolicy: AdaptiveUriPolicy.development,
+      ),
+      'map': () => AdaptiveCardsCanvas.map(
+        content: card,
+        hostConfigs: HostConfigs(),
+        uriPolicy: AdaptiveUriPolicy.development,
+      ),
+      'json': () => AdaptiveCardsCanvas.json(
+        jsonString: jsonEncode(card),
+        hostConfigs: HostConfigs(),
+        uriPolicy: AdaptiveUriPolicy.development,
+      ),
+    };
+    Future<void> pump(WidgetTester tester, Widget canvas) async {
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: canvas)));
+      await tester.pumpAndSettle();
+    }
+
+    for (final MapEntry(key: name, value: canvas) in canvases.entries) {
+      testWidgets('$name constructor', (tester) async {
+        await pump(tester, canvas());
+        expect(_requestedHosts, {'localhost'});
+      });
+    }
+
+    testWidgets('network constructor', (tester) async {
+      await pump(
+        tester,
+        AdaptiveCardsCanvas.network(
+          url: 'https://cdn.example.com/card.json',
+          hostConfigs: HostConfigs(),
+          uriPolicy: const AdaptiveUriPolicy(allowedHosts: {'cdn.example.com'}),
+        ),
+      );
+      // The served card shows an image from example.com.
+      expect(find.byIcon(Icons.broken_image), findsOneWidget);
+      expect(_requestedHosts, isEmpty);
+    });
+
+    testWidgets('network without a policy keeps the ancestor policy', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        InheritedAdaptiveCardSecurityPolicy(
+          uriPolicy: const AdaptiveUriPolicy(allowedHosts: {'cdn.example.com'}),
+          fetchPolicy: AdaptiveFetchPolicy.standard,
+          child: AdaptiveCardsCanvas.network(
+            url: 'https://cdn.example.com/card.json',
+            hostConfigs: HostConfigs(),
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.broken_image), findsOneWidget);
+      expect(_requestedHosts, isEmpty);
+    });
+  });
+
+  test('library code loads images only through the checked helpers', () {
+    const helpers = {'adaptive_image_utils.dart', 'markdown_images.dart'};
+    final comment = RegExp(r'^\s*//.*$', multiLine: true);
+    // Constructors that load an image, Markdown widgets without the checked
+    // image builder, and a null policy, which means "supplied by the host".
+    final direct = RegExp(
+      r'\bImage\.(network|file|asset|memory)\(|\bSvgPicture\.\w+\('
+      r'|\b(Network|File|Asset|ExactAsset|Memory|Resize)Image\('
+      r'|\bFadeInImage\b|\bprecacheImage\(|\bMarkdown\('
+      r'|\buriPolicy: null\b',
+    );
+    final offenders = <String>[];
+    for (final package in [
+      '.',
+      '../flutter_adaptive_charts_fs',
+      '../flutter_adaptive_media_fs',
+      '../flutter_adaptive_cards_host_fs',
+    ]) {
+      final files = Directory(
+        '$package/lib',
+      ).listSync(recursive: true).whereType<File>();
+      for (final file in files) {
+        final name = file.uri.pathSegments.last;
+        if (!name.endsWith('.dart') || helpers.contains(name)) continue;
+        final code = file.readAsStringSync().replaceAll(comment, '');
+        final markdownBodies = 'MarkdownBody('.allMatches(code).length;
+        final checkedBuilders = 'imageBuilder: buildMarkdownImage'
+            .allMatches(code)
+            .length;
+        if (direct.hasMatch(code) || markdownBodies != checkedBuilders) {
+          offenders.add(file.path);
+        }
+      }
+    }
 
     expect(offenders, isEmpty);
   });

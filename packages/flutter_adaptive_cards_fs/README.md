@@ -593,11 +593,11 @@ Your program can pass it's own handlers to the `AdaptiveCard` constructors. See 
 
 Adaptive Card JSON is untrusted input. The library validates card-controlled URLs through a single chokepoint, `AdaptiveUriPolicy`, before any launch or fetch:
 
-- **Default policy (`AdaptiveUriPolicy.standard`)** allows only `https`/`http` and blocks loopback and private-network hosts (SSRF protection). It is applied automatically — no configuration required.
+- **Default policy (`AdaptiveUriPolicy.standard`)** allows only `https`/`http` and blocks loopback and private-network hosts (SSRF protection), including short, numeric, and IPv6-mapped forms of their addresses. It is applied automatically — no configuration required.
 - **`Action.OpenUrl`, `Media` sources, markdown links, `Action.OpenUrlDialog` fetches, and `NetworkAdaptiveCardContentProvider`** all validate the URL first; remote fetches additionally enforce a response **byte cap and timeout** via `AdaptiveFetchPolicy`.
 - **Images** follow the policy wherever card JSON names one: `Image`, every `backgroundImage`, `iconUrl` on actions, `Badge`, and `CompoundButton`, the `Media` `poster`, `authentication` button images, and Markdown images. `data:image/` URLs make no request and are always allowed. A blocked background or icon is left out; a blocked `Image` shows a broken-image icon. The policy checks the URL in the card. It does not check the address a host name resolves to, or the target of a redirect.
 - **Nested cards** opened by `Action.Popover` and `Action.OpenUrlDialog` use the policies of the card that opened them.
-- **Customize** by wrapping a card with `InheritedAdaptiveCardSecurityPolicy(uriPolicy: …, fetchPolicy: …)`, or by passing `uriPolicy`/`fetchPolicy` to `RawAdaptiveCard` / `AdaptiveCardsCanvas.network`. To permit extra protocols (e.g. `mailto:`, `tel:`) add them to `allowedSchemes`; use `AdaptiveUriPolicy.development` for local dev servers (allows loopback/private hosts).
+- **Customize** by wrapping a card with `InheritedAdaptiveCardSecurityPolicy(uriPolicy: …, fetchPolicy: …)`, or by passing `uriPolicy`/`fetchPolicy` to `RawAdaptiveCard` or any `AdaptiveCardsCanvas` constructor. To permit extra protocols (e.g. `mailto:`, `tel:`) add them to `allowedSchemes`; use `AdaptiveUriPolicy.development` for local dev servers (allows loopback/private hosts).
 - **For production, implement `onOpenUrl`** so URL launches go through your own handler rather than `url_launcher`.
 
 ```dart
@@ -607,6 +607,24 @@ InheritedAdaptiveCardSecurityPolicy(
   child: myAdaptiveCard,
 );
 ```
+
+### Cards that refer to a local server
+
+The policy applies to URLs inside card JSON. It does not affect requests your app makes itself, such as fetching a card from `http://localhost:8000` with your own HTTP client, or Flutter assets.
+
+A card that names a local URL, such as an image at `http://localhost:8000/logo.png`, needs a policy that allows it:
+
+```dart
+AdaptiveCardsCanvas.map(
+  content: card,
+  hostConfigs: hostConfigs,
+  uriPolicy: kDebugMode
+      ? AdaptiveUriPolicy.development
+      : AdaptiveUriPolicy.standard,
+);
+```
+
+A web app whose cards use relative URLs, such as `/images/logo.png`, needs an empty string in `allowedSchemes`, for example `AdaptiveUriPolicy(allowedSchemes: {'https', 'http', ''})`. `AdaptiveUriPolicy.development` does not allow relative URLs.
 
 ## Example Execution
 

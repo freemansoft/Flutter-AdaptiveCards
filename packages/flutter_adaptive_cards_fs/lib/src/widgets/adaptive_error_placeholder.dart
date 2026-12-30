@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// Visual placeholder shown when a card element fails to render.
@@ -24,8 +26,12 @@ class const AdaptiveErrorPlaceholder({
   ///
   /// [width]/[height] size the placeholder to match the element it replaces
   /// (e.g. an `Image`'s resolved dimensions), avoiding layout shift.
+  /// The content shrinks to fit a box too small for the message.
   /// [semanticsLabel] is applied to the icon, e.g. an image's `altText`.
   this;
+
+  /// Narrowest width at which the message is laid out before it is shrunk.
+  static const double _minContentWidth = 200;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +43,6 @@ class const AdaptiveErrorPlaceholder({
         Icon(
           Icons.broken_image,
           color: errorColor,
-          size: width ?? height,
           semanticLabel: semanticsLabel,
         ),
         const SizedBox(height: 4),
@@ -51,6 +56,16 @@ class const AdaptiveErrorPlaceholder({
     );
 
     if (width == null && height == null) return content;
-    return SizedBox(width: width, height: height, child: content);
+    return SizedBox(
+      width: width,
+      height: height,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          width: math.max(width ?? 0, _minContentWidth),
+          child: content,
+        ),
+      ),
+    );
   }
 }
