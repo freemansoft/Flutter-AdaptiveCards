@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.0]
+
+- no changes yet
+
 ## [0.18.0]
 
 - **Breaking:** cards must be rendered under `MaterialApp` from `package:material_ui`. In the host app, replace `package:flutter/material.dart` imports with `package:material_ui/material_ui.dart`; `MaterialApp` keeps its name. Under the SDK `MaterialApp`, cards ignore the host theme, and several inputs, including `Input.Text`, `Input.Number`, and `Input.Date`, throw "No MaterialLocalizations found". See the README section on `package:material_ui`.

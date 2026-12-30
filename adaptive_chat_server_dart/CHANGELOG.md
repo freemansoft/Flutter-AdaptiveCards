@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.19.0]
+
+- no changes yet
+
 ## [0.18.0]
 
 - Require Dart SDK 3.14 (Flutter 3.50.3 toolchain); CI `setup-dart` pinned to 3.14.3.

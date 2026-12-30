@@ -2,6 +2,10 @@
 
 All notable changes to this **unpublished** workspace test package are documented here.
 
+## [0.19.0]
+
+- no changes yet
+
 ## [0.18.0]
 
 - Require Dart SDK 3.14 and Flutter 3.50.3.
