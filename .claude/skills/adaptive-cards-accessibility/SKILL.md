@@ -33,13 +33,19 @@ from the semantics tree.
 
 ```dart
 // packages/flutter_adaptive_cards_fs/lib/src/utils/adaptive_image_utils.dart
-AdaptiveImageUtils.getImage(url, semanticsLabel: adaptiveMap['altText']?.toString());
+AdaptiveImageUtils.getImage(
+  url,
+  semanticsLabel: adaptiveMap['altText']?.toString(),
+  uriPolicy: InheritedAdaptiveCardSecurityPolicy.uriPolicyOf(context),
+);
 ```
 
 `getImage` sets `excludeFromSemantics` when the label is absent, which is the
 correct behavior for decoration. A `null` label alone is not enough: Flutter's
-`Image` still emits an unnamed `image` node, so a direct `Image.network` for
-decoration needs `excludeFromSemantics: true` too. A fallback like
+`Image` still emits an unnamed `image` node. For icons and backgrounds use
+`AdaptiveImageUtils.getDecorativeImage`, which is always excluded and returns
+null when the URI policy blocks the URL. Do not call `Image.network` directly:
+it skips the policy, and `card_image_policy_test.dart` rejects it. A fallback like
 `'alt text not set'` or `'image'` is worse than nothing: it forces a screen
 reader to read noise on every decorative image. There is a regression test
 pinning this (`accessibility_semantics_test.dart` — *"Image without altText is
