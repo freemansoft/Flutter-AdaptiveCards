@@ -529,6 +529,30 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
     }
   }
 
+  /// The times a picker may offer and the one it opens on.
+  ///
+  /// The initial time is [value], or the current time without one, moved to the
+  /// nearest limit when it is out of range, so that pressing OK at once returns
+  /// an allowed time. Limits are dropped when [min] is after [max], since no
+  /// time would satisfy them; the input still rejects the picked time.
+  ({TimeOfDay initial, TimeOfDay? min, TimeOfDay? max}) _timePickerRange(
+    TimeOfDay? value,
+    TimeOfDay? min,
+    TimeOfDay? max,
+  ) {
+    final initial = value ?? TimeOfDay.now();
+    if (min != null && max != null && min.isAfter(max)) {
+      return (initial: initial, min: null, max: null);
+    }
+    if (min != null && initial.isBefore(min)) {
+      return (initial: min, min: min, max: max);
+    }
+    if (max != null && initial.isAfter(max)) {
+      return (initial: max, min: min, max: max);
+    }
+    return (initial: initial, min: min, max: max);
+  }
+
   /// Cupertino-style time picker used on iOS and macOS.
   ///
   /// Returns null when the picker is dismissed without pressing OK.
@@ -538,7 +562,8 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
     TimeOfDay? minimumTime,
     TimeOfDay? maximumTime,
   ) {
-    final TimeOfDay initialTimeOfDay = defaultTime ?? TimeOfDay.now();
+    final range = _timePickerRange(defaultTime, minimumTime, maximumTime);
+    final TimeOfDay initialTimeOfDay = range.initial;
     // the picker requires a DateTime but won't be carried forward in the
     // results
     final DateTime initialDateTime = DateTime(
@@ -552,15 +577,15 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
       1,
       1,
       1,
-      minimumTime?.hour ?? 0,
-      minimumTime?.minute ?? 0,
+      range.min?.hour ?? 0,
+      range.min?.minute ?? 0,
     );
     final DateTime maxDateTime = DateTime(
       1,
       1,
       1,
-      maximumTime?.hour ?? 23,
-      maximumTime?.minute ?? 59,
+      range.max?.hour ?? 23,
+      range.max?.minute ?? 59,
     );
     assert(() {
       developer.log(
@@ -608,15 +633,17 @@ class RawAdaptiveCardState() extends State<RawAdaptiveCard> {
     );
   }
 
-  /// Material time picker; [minTime]/[maxTime] are ignored on this platform.
+  /// Material time picker, opened on a time within [minTime] and [maxTime].
+  ///
+  /// It cannot limit its choices, so callers must check the returned time.
   Future<TimeOfDay?> timePickerMaterial(
     BuildContext context,
     TimeOfDay? defaultTime,
     TimeOfDay? minTime,
     TimeOfDay? maxTime,
   ) {
-    final TimeOfDay initialTimeOfDay = defaultTime ?? TimeOfDay.now();
-    return showTimePicker(context: context, initialTime: initialTimeOfDay);
+    final range = _timePickerRange(defaultTime, minTime, maxTime);
+    return showTimePicker(context: context, initialTime: range.initial);
   }
 
   @override

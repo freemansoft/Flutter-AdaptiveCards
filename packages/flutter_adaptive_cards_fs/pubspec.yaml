@@ -20,7 +20,7 @@ dependencies:
   ## Markdown renderer
   flutter_markdown_plus: ^2.0.1
   flutter_riverpod: ^3.2.1
-  flutter_svg: ^2.0.10+1
+  flutter_svg: ^2.0.17
   # General
   http: ^1.6.0
   ## Localization
