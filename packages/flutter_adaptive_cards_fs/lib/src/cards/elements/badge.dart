@@ -1,6 +1,7 @@
 import 'package:flutter_adaptive_cards_fs/src/adaptive_mixins.dart';
 import 'package:flutter_adaptive_cards_fs/src/additional.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/providers.dart';
+import 'package:flutter_adaptive_cards_fs/src/security/inherited_security_policy.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/adaptive_image_utils.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,10 +71,11 @@ class AdaptiveBadgeState extends ConsumerState<AdaptiveBadge>
     Widget? iconWidget;
     if (iconUrl != null) {
       // Unnamed: the badge text beside it is already announced.
-      iconWidget = AdaptiveImageUtils.getImage(
+      iconWidget = AdaptiveImageUtils.getDecorativeImage(
         iconUrl,
         height: 16,
         width: 16,
+        uriPolicy: InheritedAdaptiveCardSecurityPolicy.uriPolicyOf(context),
       );
     }
 

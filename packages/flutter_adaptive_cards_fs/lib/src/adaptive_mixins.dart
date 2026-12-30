@@ -7,6 +7,7 @@ import 'package:flutter_adaptive_cards_fs/src/registry.dart';
 import 'package:flutter_adaptive_cards_fs/src/resolved_input_state.dart';
 import 'package:flutter_adaptive_cards_fs/src/responsive/width_bucket.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/providers.dart';
+import 'package:flutter_adaptive_cards_fs/src/security/inherited_security_policy.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/adaptive_image_utils.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -117,18 +118,30 @@ mixin AdaptiveElementMixin<T extends AdaptiveElementWidgetMixin> on State<T> {
 
   /// Background [Widget] for container-style elements; supports network and
   /// data URLs.
+  ///
+  /// Empty when the active `AdaptiveUriPolicy` denies [url].
   Widget getBackgroundImage(
     String url, {
     ImageRepeat repeat = ImageRepeat.noRepeat,
     BoxFit fit = BoxFit.cover,
   }) {
-    return AdaptiveImageUtils.getImage(url, fit: fit, semanticsLabel: null);
+    return AdaptiveImageUtils.getDecorativeImage(
+          url,
+          fit: fit,
+          uriPolicy: InheritedAdaptiveCardSecurityPolicy.uriPolicyOf(context),
+        ) ??
+        const SizedBox.shrink();
   }
 
   /// [ImageProvider] for [DecorationImage] backgrounds on container-style
   /// elements.
+  ///
+  /// Transparent when the active `AdaptiveUriPolicy` denies [url].
   ImageProvider getBackgroundImageProvider(String url) {
-    return AdaptiveImageUtils.getImageProvider(url);
+    return AdaptiveImageUtils.getImageProvider(
+      url,
+      uriPolicy: InheritedAdaptiveCardSecurityPolicy.uriPolicyOf(context),
+    );
   }
 
   /// Normalizes `backgroundImage` string or object to url/fit/repeat for

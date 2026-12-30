@@ -1,6 +1,7 @@
 import 'package:flutter_adaptive_cards_fs/src/action/generic_action.dart';
 import 'package:flutter_adaptive_cards_fs/src/adaptive_mixins.dart';
 import 'package:flutter_adaptive_cards_fs/src/additional.dart';
+import 'package:flutter_adaptive_cards_fs/src/security/inherited_security_policy.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/adaptive_image_utils.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,6 +69,14 @@ class AdaptiveCompoundButtonState extends ConsumerState<AdaptiveCompoundButton>
   @override
   Widget build(BuildContext context) {
     final resolver = styleResolver;
+    final icon = iconUrl == null
+        ? null
+        : AdaptiveImageUtils.getDecorativeImage(
+            iconUrl!,
+            width: 40,
+            height: 40,
+            uriPolicy: InheritedAdaptiveCardSecurityPolicy.uriPolicyOf(context),
+          );
     return Visibility(
       visible: isVisible,
       child: SeparatorElement(
@@ -90,8 +99,8 @@ class AdaptiveCompoundButtonState extends ConsumerState<AdaptiveCompoundButton>
           ),
           child: Row(
             children: [
-              if (iconUrl != null) ...[
-                AdaptiveImageUtils.getImage(iconUrl!, width: 40, height: 40),
+              if (icon != null) ...[
+                icon,
                 const SizedBox(width: 12),
               ],
               Expanded(

@@ -31,6 +31,8 @@ The text version is
 
 - The function `getBackgroundImage()` in `adaptive_mixins.dart` accepts a URL and returns a `Widget`.
 
+- Every background image follows the active `AdaptiveUriPolicy`. When the policy denies the URL, no request is made and the element renders without a background image: `getBackgroundImage()` returns an empty widget, and `getBackgroundImageProvider()` returns a transparent image. `data:image/` URLs are always allowed.
+
 ## Test cases
 
 1. Test cases must be created to verify that the backgroundImage url is identified correctly.

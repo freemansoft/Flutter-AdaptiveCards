@@ -1,5 +1,6 @@
 import 'package:flutter_adaptive_cards_fs/src/adaptive_mixins.dart';
 import 'package:flutter_adaptive_cards_fs/src/additional.dart';
+import 'package:flutter_adaptive_cards_fs/src/security/inherited_security_policy.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/adaptive_image_utils.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/fluent_icon_map.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
@@ -55,9 +56,15 @@ class IconButtonActionState extends ConsumerState<IconButtonAction>
 
     final iconPlacement =
         resolver.getActionsConfig()?.iconPlacement ?? 'aboveTitle';
+    final icon = resolvedIconUrl == null
+        ? null
+        : _iconWidget(
+            resolvedIconUrl,
+            iconPlacement == 'aboveTitle' ? 24 : 36,
+          );
 
     Widget theButton;
-    if (resolvedIconUrl == null) {
+    if (icon == null) {
       theButton = ElevatedButton(
         onPressed: onPressed,
         style: buttonStyle,
@@ -70,7 +77,7 @@ class IconButtonActionState extends ConsumerState<IconButtonAction>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _iconWidget(resolvedIconUrl, 24),
+            icon,
             const SizedBox(height: 4),
             Text(title),
           ],
@@ -80,7 +87,7 @@ class IconButtonActionState extends ConsumerState<IconButtonAction>
       theButton = ElevatedButton.icon(
         onPressed: onPressed,
         style: buttonStyle,
-        icon: _iconWidget(resolvedIconUrl, 36),
+        icon: icon,
         label: Text(title),
       );
     }
@@ -109,7 +116,8 @@ class IconButtonActionState extends ConsumerState<IconButtonAction>
   /// (e.g. `icon:Send`), resolved via the same [resolveFluentIcon] map the
   /// `Icon` element uses; any other value is loaded as an image URL / data URI.
   /// The icon carries no name of its own: the button's title text announces it.
-  Widget _iconWidget(String url, double size) {
+  /// Returns null when the URI policy denies [url].
+  Widget? _iconWidget(String url, double size) {
     const fluentPrefix = 'icon:';
     if (url.startsWith(fluentPrefix)) {
       final data = resolveFluentIcon(
@@ -120,6 +128,10 @@ class IconButtonActionState extends ConsumerState<IconButtonAction>
         return Icon(data, size: size);
       }
     }
-    return AdaptiveImageUtils.getImage(url, height: size);
+    return AdaptiveImageUtils.getDecorativeImage(
+      url,
+      height: size,
+      uriPolicy: InheritedAdaptiveCardSecurityPolicy.uriPolicyOf(context),
+    );
   }
 }

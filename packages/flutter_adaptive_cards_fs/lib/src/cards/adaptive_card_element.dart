@@ -13,6 +13,8 @@ import 'package:flutter_adaptive_cards_fs/src/responsive/layout_children.dart';
 import 'package:flutter_adaptive_cards_fs/src/responsive/width_bucket.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/providers.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/show_card_ui_notifier.dart';
+import 'package:flutter_adaptive_cards_fs/src/security/inherited_security_policy.dart';
+import 'package:flutter_adaptive_cards_fs/src/utils/adaptive_image_utils.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/associated_inputs.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -484,8 +486,14 @@ class const _AuthenticationRegion({
               for (final button in config.buttons)
                 ElevatedButton.icon(
                   icon: (button.image != null && button.image!.isNotEmpty)
-                      ? Image.network(
-                          button.image!,
+                      ? Image(
+                          image: AdaptiveImageUtils.getImageProvider(
+                            button.image!,
+                            uriPolicy:
+                                InheritedAdaptiveCardSecurityPolicy.uriPolicyOf(
+                                  context,
+                                ),
+                          ),
                           excludeFromSemantics: true,
                           width: 18,
                           height: 18,

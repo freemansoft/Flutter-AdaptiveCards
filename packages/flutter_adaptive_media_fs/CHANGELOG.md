@@ -2,7 +2,7 @@
 
 ## [0.19.0]
 
-- no changes yet
+- The card's `poster` image follows the active `AdaptiveUriPolicy`, as the video source already did. By default a poster on a loopback or private-network host is no longer requested, and the play button shows without it. To allow such hosts, pass a `uriPolicy` with `allowLoopback` or `allowPrivateHosts` to `RawAdaptiveCard`, or wrap the card in `InheritedAdaptiveCardSecurityPolicy`. The HostConfig `media.defaultPoster` is not checked.
 
 ## [0.18.0]
 

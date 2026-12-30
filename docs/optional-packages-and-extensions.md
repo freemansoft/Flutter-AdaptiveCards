@@ -67,7 +67,7 @@ The core package therefore has a built-in `Media` element without a player, and 
 
 The core element uses the open-url action from the host's `ActionTypeRegistry`. The URI policy, the `onOpenUrl` handler, and the `launchUrl` fallback apply as they do for a card's own `Action.OpenUrl`.
 
-Both elements draw the poster and its frame with `MediaPoster` and `MediaFrame`, exported from `flutter_adaptive_cards_extend_fs.dart`, so a card has the same layout and accessible name either way.
+Both elements draw the poster and its frame with `MediaPoster` and `MediaFrame`, exported from `flutter_adaptive_cards_extend_fs.dart`, so a card has the same layout and accessible name either way. `MediaPoster` applies the URI policy to the card's `poster`, so an extension that uses it does not need its own check.
 
 **Core boundary:** Do not add a video player dependency to `flutter_adaptive_cards_fs`.
 

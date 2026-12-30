@@ -595,6 +595,8 @@ Adaptive Card JSON is untrusted input. The library validates card-controlled URL
 
 - **Default policy (`AdaptiveUriPolicy.standard`)** allows only `https`/`http` and blocks loopback and private-network hosts (SSRF protection). It is applied automatically — no configuration required.
 - **`Action.OpenUrl`, `Media` sources, markdown links, `Action.OpenUrlDialog` fetches, and `NetworkAdaptiveCardContentProvider`** all validate the URL first; remote fetches additionally enforce a response **byte cap and timeout** via `AdaptiveFetchPolicy`.
+- **Images** follow the policy wherever card JSON names one: `Image`, every `backgroundImage`, `iconUrl` on actions, `Badge`, and `CompoundButton`, the `Media` `poster`, `authentication` button images, and Markdown images. `data:image/` URLs make no request and are always allowed. A blocked background or icon is left out; a blocked `Image` shows a broken-image icon. The policy checks the URL in the card. It does not check the address a host name resolves to, or the target of a redirect.
+- **Nested cards** opened by `Action.Popover` and `Action.OpenUrlDialog` use the policies of the card that opened them.
 - **Customize** by wrapping a card with `InheritedAdaptiveCardSecurityPolicy(uriPolicy: …, fetchPolicy: …)`, or by passing `uriPolicy`/`fetchPolicy` to `RawAdaptiveCard` / `AdaptiveCardsCanvas.network`. To permit extra protocols (e.g. `mailto:`, `tel:`) add them to `allowedSchemes`; use `AdaptiveUriPolicy.development` for local dev servers (allows loopback/private hosts).
 - **For production, implement `onOpenUrl`** so URL launches go through your own handler rather than `url_launcher`.
 

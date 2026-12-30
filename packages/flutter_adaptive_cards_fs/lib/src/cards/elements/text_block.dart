@@ -4,6 +4,7 @@ import 'package:flutter_adaptive_cards_fs/src/additional.dart';
 import 'package:flutter_adaptive_cards_fs/src/models/resolved_text_appearance.dart';
 import 'package:flutter_adaptive_cards_fs/src/riverpod/providers.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/date_time_utils.dart';
+import 'package:flutter_adaptive_cards_fs/src/utils/markdown_images.dart';
 import 'package:flutter_adaptive_cards_fs/src/utils/utils.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -189,6 +190,7 @@ class AdaptiveTextBlockState extends ConsumerState<AdaptiveTextBlock>
       //maxLines: maxLines,
       data: text,
       styleSheet: loadMarkdownStyleSheet(context),
+      imageBuilder: markdownImageBuilder(text),
       onTapLink: (text, href, title) {
         if (href != null) {
           action.tap(

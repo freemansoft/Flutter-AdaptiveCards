@@ -403,6 +403,12 @@ class const DefaultPopoverAction() extends GenericPopoverAction {
     final card = adaptiveMap['card'] as Map<String, dynamic>?;
     if (card == null) return;
 
+    // The dialog is a separate route, so it does not inherit policies that the
+    // host installed around the parent card.
+    final uriPolicy = InheritedAdaptiveCardSecurityPolicy.uriPolicyOf(context);
+    final fetchPolicy = InheritedAdaptiveCardSecurityPolicy.fetchPolicyOf(
+      context,
+    );
     showDialog<void>(
       context: context,
       builder: (context) => Dialog(
@@ -413,6 +419,8 @@ class const DefaultPopoverAction() extends GenericPopoverAction {
               child: RawAdaptiveCard.fromMap(
                 map: card,
                 hostConfigs: rawAdaptiveCardState.widget.hostConfigs,
+                uriPolicy: uriPolicy,
+                fetchPolicy: fetchPolicy,
               ),
             ),
           ),

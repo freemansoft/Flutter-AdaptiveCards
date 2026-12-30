@@ -21,6 +21,24 @@ void main() {
     expect(widget, isA<Image>());
   });
 
+  test('getDecorativeImage returns null for a denied URL', () {
+    expect(
+      AdaptiveImageUtils.getDecorativeImage(
+        'http://192.168.1.1/secret.png',
+        uriPolicy: AdaptiveUriPolicy.standard,
+      ),
+      isNull,
+    );
+  });
+
+  test('allows a data: image that is not base64', () {
+    final widget = AdaptiveImageUtils.getImage(
+      'data:image/png,%89PNG',
+      uriPolicy: AdaptiveUriPolicy.standard,
+    );
+    expect((widget as Image).image, isA<MemoryImage>());
+  });
+
   test('getImageProvider returns a memory fallback for a denied URL', () {
     final provider = AdaptiveImageUtils.getImageProvider(
       'http://127.0.0.1/secret.png',
@@ -29,8 +47,11 @@ void main() {
     expect(provider, isA<MemoryImage>());
   });
 
-  test('getImage without a policy preserves legacy network behavior', () {
-    final widget = AdaptiveImageUtils.getImage('http://192.168.1.1/x.png');
+  test('getImage with a null policy loads a URL the host supplied', () {
+    final widget = AdaptiveImageUtils.getImage(
+      'http://192.168.1.1/x.png',
+      uriPolicy: null,
+    );
     expect(widget, isA<Image>());
   });
 }

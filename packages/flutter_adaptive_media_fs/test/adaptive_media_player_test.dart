@@ -77,6 +77,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a poster on a private host is not loaded', (tester) async {
+    await tester.pumpWidget(
+      getMediaTestWidget({
+        ...mediaElement(),
+        'poster': 'http://192.168.1.10/poster.png',
+      }),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Image), findsNothing);
+    expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+  });
+
   testWidgets('the poster stays when the video cannot be initialized', (
     tester,
   ) async {
