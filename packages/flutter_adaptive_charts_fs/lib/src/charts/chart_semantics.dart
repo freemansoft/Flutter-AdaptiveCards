@@ -9,6 +9,10 @@ import 'package:material_ui/material_ui.dart';
 const maxSpokenChartPoints = 24;
 
 /// One data point of a chart's text alternative.
+///
+/// Use one for every value a chart draws, recorded while parsing the resolved
+/// element so that overlay changes are described too. Pass [x] unformatted:
+/// its type decides how [ChartValueFormatter.position] announces it.
 class const ChartPoint({
   /// Position or category: an author's string, or a number or [DateTime] that
   /// the chart plots on a scale. Null when the author gave none.
@@ -22,6 +26,11 @@ class const ChartPoint({
 }
 
 /// A run of points announced together under the author's series name.
+///
+/// Use one per line, bar series or stack when passing data to [describeChart].
+/// A chart without series, such as a pie or a simple bar chart, uses a single
+/// unnamed one. A gauge has one reading rather than points, so it builds its
+/// description with [joinChartLines] instead.
 class const ChartSeries({
   /// Points in the order the chart draws them.
   required final List<ChartPoint> points,
@@ -35,6 +44,11 @@ class const ChartSeries({
 }
 
 /// Formats chart values for the locale the card is shown in.
+///
+/// Use this for every number, percentage or date in a chart's text
+/// alternative, rather than `toString` or a bare `NumberFormat` or
+/// `DateFormat`. Create it in `build` with [ChartValueFormatter.of] and do not
+/// store it, so that a locale change reaches the description.
 class ChartValueFormatter._({
   required final String? _locale,
   required final MaterialLocalizations? _localizations,
@@ -151,6 +165,11 @@ List<ChartPoint?> _notablePoints(List<ChartPoint> points) {
 }
 
 /// Announces a whole chart as one image named [label].
+///
+/// Use this once around each chart, outside its title and legend. Charts laid
+/// out with `ChartChrome` already have it; wrap a chart directly only when it
+/// brings its own layout, as the gauge does. Do not put interactive widgets in
+/// [child], because assistive technology could not reach them.
 ///
 /// Everything inside [child] is hidden from assistive technology: axis ticks
 /// would be read as unrelated numbers, and the visible title and legend are
