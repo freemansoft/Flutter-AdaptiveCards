@@ -182,7 +182,7 @@ not the Local Network system-settings toggle the web client needs.)
 
 The app's own chrome (app bar title, tooltips, the start-error banner, the
 compose box's placeholder/Send button, and the default bubble role labels) is
-localized via `flutter_localizations` + `.arb` files — English and Spanish
+localized via gen-l10n + `.arb` files — English and Spanish
 today. This is ordinary Flutter app localization, distinct from the packages
 under `packages/`, which ship no `.arb` files by design (see
 [`docs/documentation-scope.md`](../docs/documentation-scope.md) and the

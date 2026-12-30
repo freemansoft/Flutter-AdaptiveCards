@@ -1,7 +1,6 @@
 import 'dart:developer' as developer;
 
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
-import 'package:format/format.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
@@ -20,7 +19,7 @@ class const GenericPage({
   @override
   Widget build(BuildContext context) {
     assert(() {
-      developer.log(format('URL: {}', url), name: runtimeType.toString());
+      developer.log('URL: $url', name: runtimeType.toString());
       return true;
     }());
 
@@ -35,13 +34,8 @@ class const GenericPage({
           onChange: (invoke) {
             assert(() {
               developer.log(
-                format(
-                  'onChange: id: {}, value: {}, dataQuery: {}, state: {}',
-                  invoke.inputId,
-                  invoke.value,
-                  invoke.dataQuery,
-                  invoke.cardState,
-                ),
+                'onChange: id: ${invoke.inputId}, value: ${invoke.value}, '
+                'dataQuery: ${invoke.dataQuery}, state: ${invoke.cardState}',
                 name: runtimeType.toString(),
               );
               return true;

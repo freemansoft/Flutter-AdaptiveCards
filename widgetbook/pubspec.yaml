@@ -39,7 +39,6 @@ dependencies:
     path: ../packages/flutter_adaptive_cards_fs
   flutter_adaptive_charts_fs:
     path: ../packages/flutter_adaptive_charts_fs
-  format: ^4.1.0
   material_ui: ^1.13.0
   url_launcher: ^6.3.1
 

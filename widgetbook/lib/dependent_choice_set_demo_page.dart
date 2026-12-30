@@ -10,7 +10,6 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
-import 'package:format/format.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/widgetbook_card_registry.dart';
 
@@ -116,12 +115,9 @@ class const DependentChoiceSetDemoPage({
           : citiesByCountry[countryCode] ?? const <Choice>[];
       assert(() {
         developer.log(
-          format(
-            'city Data.Query onChange: value={}, dataset={}, country={}',
-            invoke.value?.toString() ?? '',
-            invoke.dataQuery?.dataset ?? '',
-            countryCode ?? '',
-          ),
+          'city Data.Query onChange: value=${invoke.value ?? ''}, '
+          'dataset=${invoke.dataQuery?.dataset ?? ''}, '
+          'country=${countryCode ?? ''}',
           name: 'DependentChoiceSetDemoPage',
         );
         return true;
