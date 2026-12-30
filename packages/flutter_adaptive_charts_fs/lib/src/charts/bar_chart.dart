@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_extend_fs.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_chrome.dart';
+import 'package:flutter_adaptive_charts_fs/src/charts/chart_label.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_overlay_mixin.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +30,9 @@ enum BarChartType {
   /// Stacked horizontal bar chart (`Chart.HorizontalBar.Stacked`).
   horizontalStacked,
 }
+
+/// Space `SideTitleWidget` leaves between a label and the axis, plus rounding.
+const _barNameSpace = 9.0;
 
 BarChartAlignment _toFlChartAlignment(BarChartAlignmentToken token) {
   switch (token) {
@@ -125,15 +131,16 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
     maxY = 0;
 
     final bool isStacked =
-        widget.type == BarChartType.horizontalStacked ||
-        (widget.type == BarChartType.verticalGrouped && map['stacked'] == true);
+        widget.type == BarChartType.verticalGrouped && map['stacked'] == true;
     final bool isGrouped =
         widget.type == BarChartType.verticalGrouped &&
         (!map.containsKey('stacked') ||
             map['stacked'] == null ||
             map['stacked'] == false);
 
-    if (isStacked || isGrouped) {
+    if (widget.type == BarChartType.horizontalStacked) {
+      _parseStackedBars(data, layout, palette);
+    } else if (isStacked || isGrouped) {
       final Map<String, List<Map<String, dynamic>>> pivotData = {};
 
       int seriesIndex = 0;
@@ -156,28 +163,17 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
           );
         }
 
-        final spokenPoints = <ChartPoint>[];
-        _series.add(
-          ChartSeries(
-            name: firstAuthoredText([
-              series['legend']?.toString(),
-              series['title']?.toString(),
-            ]),
-            points: spokenPoints,
-          ),
-        );
+        final spokenSeries = _parseSeries(series, points);
+        _series.add(spokenSeries);
 
-        for (final point in points) {
-          final String? category = (point['legend'] ?? point['x'])?.toString();
-          final num y = (point['value'] ?? point['y'] ?? 0) as num;
-          spokenPoints.add(ChartPoint(x: category, value: y.toDouble()));
-
-          final String x = category ?? 'Unknown';
+        for (final (i, point) in points.indexed) {
+          final spokenPoint = spokenSeries.points[i];
+          final String x = spokenPoint.x?.toString() ?? 'Unknown';
           if (!pivotData.containsKey(x)) {
             pivotData[x] = [];
           }
           pivotData[x]!.add({
-            'y': y,
+            'y': spokenPoint.value,
             'color': point['color'] ?? series['color'],
             'fallbackColor': seriesColor,
           });
@@ -192,36 +188,19 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
         double groupDisplayValue = 0;
 
         if (isStacked) {
-          final List<BarChartRodStackItem> stackItems = [];
-          double runningSum = 0;
-          for (final item in items) {
-            final double val = (item['y'] as num).toDouble();
-            final String? colorStr = item['color'] as String?;
-            final Color fallback = item['fallbackColor'] as Color;
-            final Color color = styleResolver.resolveChartColor(
-              colorStr,
-              fallback: fallback,
-            );
-
-            stackItems.add(
-              BarChartRodStackItem(runningSum, runningSum + val, color),
-            );
-            runningSum += val;
-          }
-          groupDisplayValue = runningSum;
-          if (runningSum > maxY) maxY = runningSum;
-
-          rods.add(
-            BarChartRodData(
-              toY: runningSum,
-              rodStackItems: stackItems,
-              width: layout.barWidth,
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(
-                layout.stackedBarBorderRadius,
+          final rod = _stackedRod([
+            for (final item in items)
+              (
+                item['y'] as double,
+                styleResolver.resolveChartColor(
+                  item['color'] as String?,
+                  fallback: item['fallbackColor'] as Color,
+                ),
               ),
-            ),
-          );
+          ], layout);
+          groupDisplayValue = rod.toY;
+          if (rod.toY > maxY) maxY = rod.toY;
+          rods.add(rod);
         } else {
           for (final item in items) {
             final double val = (item['y'] as num).toDouble();
@@ -309,10 +288,128 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
     maxY *= layout.maxYPaddingFactor;
   }
 
-  SideTitles _categorySideTitles(BarChartLayout layout) {
+  bool get _isHorizontal =>
+      widget.type == BarChartType.horizontal ||
+      widget.type == BarChartType.horizontalStacked;
+
+  /// Reads one series of a grouped or stacked chart, in the author's order.
+  ChartSeries _parseSeries(dynamic series, List<dynamic> points) => ChartSeries(
+    name: firstAuthoredText([
+      series['legend']?.toString(),
+      series['title']?.toString(),
+    ]),
+    points: [
+      for (final point in points)
+        ChartPoint(
+          x: (point['legend'] ?? point['x'])?.toString(),
+          value: ((point['value'] ?? point['y'] ?? 0) as num).toDouble(),
+        ),
+    ],
+  );
+
+  /// Parses `Chart.HorizontalBar.Stacked`, where each series is one bar and the
+  /// `legend` of its points names the colored segments.
+  ///
+  /// `Chart.VerticalBar.Grouped` is the other way round: there a series is a
+  /// color, and the `x` of its points names the bars.
+  void _parseStackedBars(
+    List<dynamic> data,
+    BarChartLayout layout,
+    List<Color> palette,
+  ) {
+    // Keyed by legend so that a segment has the same color in every bar. A
+    // segment without a legend is identified by its position in the bar.
+    final segmentColors = <Object, Color>{};
+
+    for (final series in data) {
+      final points = (series['data'] ?? series['values']) as List<dynamic>?;
+      if (points == null) continue;
+      final parsed = _parseSeries(series, points);
+      _series.add(parsed);
+
+      final segments = <(double, Color)>[];
+      for (final (i, point) in parsed.points.indexed) {
+        final legendColor = segmentColors.putIfAbsent(
+          point.x ?? i,
+          () => styleResolver.resolveChartColor(
+            points[i]['color']?.toString(),
+            fallback: palette[segmentColors.length % palette.length],
+          ),
+        );
+        final color = styleResolver.resolveChartColor(
+          points[i]['color']?.toString(),
+          fallback: legendColor,
+        );
+        segments.add((point.value, color));
+      }
+
+      final rod = _stackedRod(segments, layout);
+      if (rod.toY > maxY) maxY = rod.toY;
+      xLabels.add(parsed.name ?? '');
+      barValueLabels.add(rod.toY.toStringAsFixed(0));
+      barGroups.add(
+        BarChartGroupData(
+          x: barGroups.length,
+          barRods: [rod],
+          barsSpace: layout.barsSpace,
+        ),
+      );
+    }
+
+    if (_showLegend) {
+      _legendEntries = [
+        for (final MapEntry(key: legend, value: color) in segmentColors.entries)
+          if (legend is String) ChartLegendEntry(label: legend, color: color),
+      ];
+    }
+  }
+
+  /// One bar made of [segments] placed end to end.
+  BarChartRodData _stackedRod(
+    List<(double, Color)> segments,
+    BarChartLayout layout,
+  ) {
+    final stackItems = <BarChartRodStackItem>[];
+    double runningSum = 0;
+    for (final (value, color) in segments) {
+      stackItems.add(
+        BarChartRodStackItem(runningSum, runningSum + value, color),
+      );
+      runningSum += value;
+    }
+    return BarChartRodData(
+      toY: runningSum,
+      rodStackItems: stackItems,
+      width: layout.barWidth,
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(layout.stackedBarBorderRadius),
+    );
+  }
+
+  /// Space for the bar names of a horizontal chart, which sit beside the bars.
+  ///
+  /// Capped at a third of [chartWidth] so that long names wrap instead of
+  /// squeezing the bars out.
+  double _barNameWidth(
+    BuildContext context,
+    BarChartLayout layout,
+    double chartWidth,
+  ) {
+    final widest = measureWidestLabel(
+      context,
+      xLabels,
+      TextStyle(fontSize: layout.categoryLabelFontSize),
+    );
+    return (widest.ceilToDouble() + _barNameSpace).clamp(
+      math.min(layout.categoryAxisReservedSize, chartWidth / 3),
+      chartWidth / 3,
+    );
+  }
+
+  SideTitles _categorySideTitles(BarChartLayout layout, double reservedSize) {
     return SideTitles(
       showTitles: layout.showCategoryTitles,
-      reservedSize: layout.categoryAxisReservedSize,
+      reservedSize: reservedSize,
       getTitlesWidget: (val, meta) {
         final int index = val.toInt();
         final String text = (index >= 0 && index < xLabels.length)
@@ -322,6 +419,9 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
           meta: meta,
           child: Text(
             text,
+            maxLines: _isHorizontal ? 2 : null,
+            overflow: _isHorizontal ? TextOverflow.ellipsis : null,
+            textAlign: _isHorizontal ? TextAlign.end : null,
             style: TextStyle(fontSize: layout.categoryLabelFontSize),
           ),
         );
@@ -333,11 +433,37 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
   Widget build(BuildContext context) {
     listenForChartOverlayChanges();
     final layout = styleResolver.resolveBarChartLayout();
-    final bool isHorizontal =
-        widget.type == BarChartType.horizontal ||
-        widget.type == BarChartType.horizontalStacked;
+    return Visibility(
+      visible: isVisible,
+      child: SeparatorElement(
+        adaptiveMap: adaptiveMap,
+        child: ChartChrome(
+          title: _chartTitle,
+          semanticsLabel: describeChart(
+            format: ChartValueFormatter.of(context),
+            title: _chartTitle,
+            xAxisTitle: _xAxisTitle,
+            yAxisTitle: _yAxisTitle,
+            series: _series,
+          ),
+          legendEntries: _showLegend ? _legendEntries : const [],
+          chart: SizedBox(
+            height: layout.height,
+            child: LayoutBuilder(
+              builder: (context, constraints) =>
+                  _buildChart(context, layout, constraints.maxWidth),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
-    final categoryAxis = _categorySideTitles(layout);
+  Widget _buildChart(
+    BuildContext context,
+    BarChartLayout layout,
+    double chartWidth,
+  ) {
     const valueAxis = SideTitles(
       showTitles: true,
       reservedSize: 28,
@@ -366,52 +492,44 @@ class AdaptiveBarChartState extends ConsumerState<AdaptiveBarChart>
       return Text(name, style: Theme.of(context).textTheme.labelSmall);
     }
 
-    return Visibility(
-      visible: isVisible,
-      child: SeparatorElement(
-        adaptiveMap: adaptiveMap,
-        child: ChartChrome(
-          title: _chartTitle,
-          semanticsLabel: describeChart(
-            format: ChartValueFormatter.of(context),
-            title: _chartTitle,
-            xAxisTitle: _xAxisTitle,
-            yAxisTitle: _yAxisTitle,
-            series: _series,
-          ),
-          legendEntries: _showLegend ? _legendEntries : const [],
-          chart: SizedBox(
-            height: layout.height,
-            child: BarChart(
-              BarChartData(
-                barGroups: barGroups,
-                maxY: maxY,
-                alignment: _toFlChartAlignment(layout.alignment),
-                titlesData: FlTitlesData(
-                  show: true,
-                  topTitles: AxisTitles(
-                    sideTitles: topValueAxis,
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: isHorizontal ? valueAxis : categoryAxis,
-                    axisNameWidget: isHorizontal
-                        ? axisName(_yAxisTitle)
-                        : axisName(_xAxisTitle),
-                    axisNameSize: 24,
-                  ),
-                  leftTitles: AxisTitles(
-                    sideTitles: isHorizontal ? categoryAxis : valueAxis,
-                    axisNameWidget: isHorizontal
-                        ? axisName(_xAxisTitle)
-                        : axisName(_yAxisTitle),
-                    axisNameSize: 24,
-                  ),
-                ),
-                rotationQuarterTurns: isHorizontal ? 1 : 0,
+    final categoryTitles = AxisTitles(
+      sideTitles: _categorySideTitles(
+        layout,
+        _isHorizontal
+            ? _barNameWidth(context, layout, chartWidth)
+            : layout.categoryAxisReservedSize,
+      ),
+      axisNameWidget: axisName(_xAxisTitle),
+      axisNameSize: 24,
+    );
+    final valueTitles = AxisTitles(
+      sideTitles: valueAxis,
+      axisNameWidget: axisName(_yAxisTitle),
+      axisNameSize: 24,
+    );
+
+    final barValueTitles = AxisTitles(sideTitles: topValueAxis);
+
+    // A horizontal chart is a vertical one turned clockwise, axes included: its
+    // bottom ends up on the left and its right at the bottom.
+    return BarChart(
+      BarChartData(
+        barGroups: barGroups,
+        maxY: maxY,
+        alignment: _toFlChartAlignment(layout.alignment),
+        titlesData: _isHorizontal
+            ? FlTitlesData(
+                topTitles: barValueTitles,
+                bottomTitles: categoryTitles,
+                leftTitles: const AxisTitles(),
+                rightTitles: valueTitles,
+              )
+            : FlTitlesData(
+                topTitles: barValueTitles,
+                bottomTitles: categoryTitles,
+                leftTitles: valueTitles,
               ),
-            ),
-          ),
-        ),
+        rotationQuarterTurns: _isHorizontal ? 1 : 0,
       ),
     );
   }

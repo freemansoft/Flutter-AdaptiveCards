@@ -4,6 +4,9 @@
 
 - Screen readers announce each `Chart.*` element as one image described by its title, axis titles, series names, and values; a gauge gives its value, the segment it falls in, and its `subLabel`. The description follows chart overlays and uses the app locale for numbers and line chart dates. A chart with more than 24 points gives only the first, lowest, highest, and last point of each series. The title, legend, and axis labels are no longer separate semantics nodes, so tests that find them with `find.bySemanticsLabel` need to match the chart's description instead.
 - Add `intl` ^0.20.2 as a dependency, for locale-correct numbers.
+- `Chart.HorizontalBar.Stacked` draws one bar per series `title`, with a colored segment for each point `legend`, as Teams does. It previously drew one bar per point `legend`. With `showLegend`, the legend lists the point legends instead of `Series 1`, `Series 2`. A `color` on a series no longer applies to this chart type; set it on the points.
+- `Chart.HorizontalBar` and `Chart.HorizontalBar.Stacked` show each bar's name beside it. The bars were numbered from 0, and most names were missing. Names take up to a third of the chart width and two lines.
+- `Chart.Line` shows dates in the app locale on the horizontal axis when every `x` is an ISO 8601 date, instead of epoch milliseconds. Dates and times are plotted as written, without converting between time zones, so points that mix UTC offsets are placed by their clock time.
 
 ## [0.18.0]
 
