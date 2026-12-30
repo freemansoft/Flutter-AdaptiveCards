@@ -9,16 +9,41 @@ enum HostScope {
 
   /// A private, link-local, or carrier-grade NAT address.
   private,
+
+  /// Contains characters that a browser replaces with ASCII or drops, so the
+  /// request may go to a different host than the text shows.
+  lookAlike,
 }
+
+/// Characters that browsers convert to ASCII, or drop, when they read a host.
+///
+/// Examples are full-width digits, circled letters, the ideographic full stop,
+/// and the soft hyphen. The ranges cover every such character that the URL
+/// standard (https://url.spec.whatwg.org/#concept-domain-to-ascii) maps, and
+/// some neighbors that it rejects. Letters of international domain names are
+/// not in them.
+final RegExp _lookAlikes = RegExp(
+  r'[\u00aa\u00ad\u00b2\u00b3\u00b9\u00ba\u0132\u0133\u017f\u01c7-\u01cc'
+  r'\u01f1-\u01f3\u02b0-\u02b8\u02e0-\u02e4\u034f\u037e\u115f\u1160'
+  r'\u17b4\u17b5\u180b-\u180f\u1d2c-\u1d6a\u1d9b-\u1dbf\u1fef\u200b'
+  r'\u2024-\u2026\u203c\u2060-\u209c\u20a8\u2100-\u217f\u2460-\u24ff'
+  r'\u2a74-\u2a76\u2c7c\u2c7d\u3002\u3164\u3250-\u325f\u32b1-\u32bf'
+  r'\u32cc-\u32cf\u3371-\u33ff\ua7f1-\ua7f4\ufb00-\ufb06\ufb29'
+  r'\ufe00-\ufe19\ufe30-\ufe6f\ufeff\uff01-\uff5e\uff61\uffa0\u{107a5}'
+  r'\u{1bca0}-\u{1bca3}\u{1ccd6}-\u{1ccf9}\u{1d173}-\u{1d17a}'
+  r'\u{1d400}-\u{1d7ff}\u{1f100}-\u{1f16c}\u{1f190}\u{1fbf0}-\u{1fbf9}'
+  r'\u{e0000}-\u{e0fff}]',
+  unicode: true,
+);
 
 /// Classifies [host], which must not have a trailing dot.
 ///
 /// Reads the numeric notations that browsers and operating systems accept for
 /// an IPv4 address, such as `127.1`, `2130706433`, and `0x7f.0.0.1`, because a
 /// check that knows fewer notations than the network stack can be bypassed.
-/// Names are not resolved, and Unicode digits, which browsers convert to ASCII,
-/// are not recognized.
+/// Names are not resolved.
 HostScope classifyHost(String host) {
+  if (_hasLookAlikes(host)) return HostScope.lookAlike;
   if (host == 'localhost' || host.endsWith('.localhost')) {
     return HostScope.loopback;
   }
@@ -33,6 +58,16 @@ HostScope classifyHost(String host) {
     if (scope != HostScope.public) return scope;
   }
   return HostScope.public;
+}
+
+bool _hasLookAlikes(String host) {
+  // Uri percent-encodes characters outside ASCII. An IPv6 zone id also uses %.
+  if (!host.contains('%') || host.contains(':')) return false;
+  try {
+    return _lookAlikes.hasMatch(Uri.decodeComponent(host));
+  } on Object {
+    return true; // Not valid UTF-8, so what it stands for is unknown.
+  }
 }
 
 /// Parses one to four numeric parts the way `inet_aton` does: the last part

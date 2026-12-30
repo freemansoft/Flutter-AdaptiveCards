@@ -16,7 +16,9 @@ import 'package:flutter_adaptive_cards_fs/src/security/host_address.dart';
 /// `mailto`, `tel`) or to pin an [allowedHosts] allowlist.
 ///
 /// The policy reads the host as written. It does not resolve names, so a public
-/// name that points at a private address passes.
+/// name that points at a private address passes. A host written with characters
+/// that browsers convert to ASCII, such as full-width digits, is rejected
+/// unless both [allowLoopback] and [allowPrivateHosts] are set.
 class const AdaptiveUriPolicy({
   /// Schemes permitted (compared case-insensitively).
   ///
@@ -63,6 +65,12 @@ class const AdaptiveUriPolicy({
       return const AdaptiveUriDenied('URL is empty');
     }
 
+    // Browsers drop tabs and line breaks anywhere in a URL, which can turn a
+    // path into a host.
+    if (trimmed.contains(RegExp(r'[\x00-\x1f]'))) {
+      return const AdaptiveUriDenied('URL contains a control character');
+    }
+
     Uri uri;
     try {
       uri = Uri.parse(trimmed);
@@ -82,12 +90,24 @@ class const AdaptiveUriPolicy({
       return const AdaptiveUriDenied('URL host is missing');
     }
 
+    // Browsers read a host after any number of slashes, Dart only after two.
+    if (host.isEmpty && trimmed.startsWith(RegExp(r'[/\\]{2}'))) {
+      return const AdaptiveUriDenied('URL host is missing');
+    }
+
     if (host.isNotEmpty) {
       if (allowedHosts != null && !allowedHosts!.contains(host)) {
         return AdaptiveUriDenied('Host "$host" is not in the allowlist');
       }
 
       final scope = classifyHost(host);
+      if (scope == HostScope.lookAlike &&
+          !(allowLoopback && allowPrivateHosts)) {
+        return const AdaptiveUriDenied(
+          'Host contains look-alike characters; blocked',
+        );
+      }
+
       if (!allowLoopback && scope == HostScope.loopback) {
         return const AdaptiveUriDenied('Host is a loopback address; blocked');
       }
