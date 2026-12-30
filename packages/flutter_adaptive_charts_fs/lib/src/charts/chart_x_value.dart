@@ -11,3 +11,17 @@ double parseChartXValue(dynamic raw) {
   }
   return 0;
 }
+
+/// Offset at the end of an ISO-8601 time, such as `Z` or `+02:00`.
+final _utcOffset = RegExp(r'(:\d\d.*?)(?:[zZ]|[+-]\d\d(?::?\d\d)?)$');
+
+/// The same `x` field as a value to announce: the number, the date, or the
+/// author's text when it is neither.
+///
+/// A date keeps the clock time the author wrote. Converting it to another zone
+/// could announce the day before.
+Object? parseSpokenXValue(dynamic raw) {
+  if (raw is! String) return raw;
+  final clockTime = raw.replaceFirstMapped(_utcOffset, (match) => match[1]!);
+  return DateTime.tryParse(clockTime) ?? raw;
+}

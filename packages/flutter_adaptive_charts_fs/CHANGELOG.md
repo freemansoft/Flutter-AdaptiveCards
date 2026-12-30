@@ -2,7 +2,8 @@
 
 ## [0.19.0]
 
-- no changes yet
+- Screen readers announce each `Chart.*` element as one image described by its title, axis titles, series names, and values; a gauge gives its value, the segment it falls in, and its `subLabel`. The description follows chart overlays and uses the app locale for numbers and line chart dates. A chart with more than 24 points gives only the first, lowest, highest, and last point of each series. The title, legend, and axis labels are no longer separate semantics nodes, so tests that find them with `find.bySemanticsLabel` need to match the chart's description instead.
+- Add `intl` ^0.20.2 as a dependency, for locale-correct numbers.
 
 ## [0.18.0]
 

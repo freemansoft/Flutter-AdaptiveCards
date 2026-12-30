@@ -1,7 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_extend_fs.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_chrome.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_overlay_mixin.dart';
+import 'package:flutter_adaptive_charts_fs/src/charts/chart_semantics.dart';
 import 'package:flutter_adaptive_charts_fs/src/charts/chart_x_value.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,6 +59,9 @@ class AdaptiveLineChartState extends ConsumerState<AdaptiveLineChart>
   bool _showLegend = false;
   List<ChartLegendEntry> _legendEntries = [];
 
+  /// Parsed data for the text alternative.
+  List<ChartSeries> _series = [];
+
   @override
   void onResolvedChartChanged() {
     _parseData();
@@ -73,6 +78,7 @@ class AdaptiveLineChartState extends ConsumerState<AdaptiveLineChart>
     _yAxisTitle = map['yAxisTitle']?.toString();
     _showLegend = map['showLegend'] as bool? ?? false;
     _legendEntries = [];
+    _series = [];
 
     final data = map['data'];
     lineBarsData = [];
@@ -91,6 +97,8 @@ class AdaptiveLineChartState extends ConsumerState<AdaptiveLineChart>
 
     final Map<String, List<FlSpot>> seriesSpots = {};
     final Map<String, Color> seriesColors = {};
+    final Map<String, String?> seriesNames = {};
+    final Map<String, List<(double, ChartPoint)>> spokenPoints = {};
     int seriesCount = 0;
 
     for (final item in data) {
@@ -109,6 +117,8 @@ class AdaptiveLineChartState extends ConsumerState<AdaptiveLineChart>
 
       if (!seriesSpots.containsKey(series)) {
         seriesSpots[series] = [];
+        spokenPoints[series] = [];
+        seriesNames[series] = item['series']?.toString();
         final Color fallback = palette[seriesCount % palette.length];
         seriesColors[series] = styleResolver.resolveChartColor(
           colorStr,
@@ -122,7 +132,21 @@ class AdaptiveLineChartState extends ConsumerState<AdaptiveLineChart>
         seriesCount++;
       }
       seriesSpots[series]!.add(FlSpot(x, y));
+      spokenPoints[series]!.add(
+        (x, ChartPoint(x: parseSpokenXValue(item['x']), value: y)),
+      );
     }
+
+    spokenPoints.forEach((series, points) {
+      // Stable, so points without a plottable x keep the author's order.
+      mergeSort(points, compare: (a, b) => a.$1.compareTo(b.$1));
+      _series.add(
+        ChartSeries(
+          name: seriesNames[series],
+          points: [for (final (_, point) in points) point],
+        ),
+      );
+    });
 
     if (minX == double.infinity) minX = layout.emptyMinX;
     if (maxX == double.negativeInfinity) maxX = layout.emptyMaxX;
@@ -191,6 +215,13 @@ class AdaptiveLineChartState extends ConsumerState<AdaptiveLineChart>
         adaptiveMap: adaptiveMap,
         child: ChartChrome(
           title: _chartTitle,
+          semanticsLabel: describeChart(
+            format: ChartValueFormatter.of(context),
+            title: _chartTitle,
+            xAxisTitle: _xAxisTitle,
+            yAxisTitle: _yAxisTitle,
+            series: _series,
+          ),
           legendEntries: _showLegend ? _legendEntries : const [],
           chart: SizedBox(
             height: layout.height,
