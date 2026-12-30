@@ -21,7 +21,7 @@ void main() {
 
     final Widget widget = getTestWidgetFromMap(
       map: map,
-      title: 'Date Picker Integration Test',
+      title: 'Date Picker Confirm Test',
       initData: const {'pickDate': '2025-02-02'},
     );
 

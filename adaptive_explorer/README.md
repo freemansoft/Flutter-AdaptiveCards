@@ -47,11 +47,7 @@ This application runs on any desktop: macos, windows or linux
 
 ## Tests
 
-This project should have both unit and integration tests
-
-- unit tests in the `test` directory
-- integration tests in the `integration_test` directory
-- Run the tests using `flutter test`
+Unit and widget tests are in the `test` directory. Run them with `fvm flutter test`. There are no integration tests.
 
 ## Getting Started
 

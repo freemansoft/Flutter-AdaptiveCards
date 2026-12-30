@@ -23,7 +23,7 @@ void main() {
 
       final Widget widget = getTestWidgetFromMap(
         map: map,
-        title: 'Time Picker Integration Test',
+        title: 'Time Picker Confirm Test',
         initData: const {'pickTime': '12:30'},
       );
 

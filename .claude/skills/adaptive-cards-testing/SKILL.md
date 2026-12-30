@@ -303,6 +303,10 @@ For **host-overlay knob demos** (`*_overlay_page.dart`, `setText` / `setFacts`, 
 
 See [`widgetbook/README.md`](../../../widgetbook/README.md).
 
+### Integration tests (run manually)
+
+`widgetbook/integration_test/app_test.dart` is the only test that runs a real app. Run it before a release, and after a Flutter SDK, picker, or media change: `cd widgetbook && fvm flutter test integration_test -d macos`, then again with a simulator id. It is not in CI. Commands and coverage: [`widgetbook/README.md`](../../../widgetbook/README.md#integration-tests).
+
 ### Coverage gaps
 
 Per-field and per-type overlay coverage (what is tested vs missing) lives in the **element-registry** skill — [Overlay test coverage](../adaptive-cards-element-registry/SKILL.md#overlay-test-coverage). Use that matrix when adding a new overlay field or deciding whether a widget test is required for a specific `Input.*` / `Action.*` type.

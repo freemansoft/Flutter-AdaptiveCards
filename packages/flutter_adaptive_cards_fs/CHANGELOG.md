@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replace the Linux `v1_6_popover_base` golden with the CI-rendered image. It was the only Linux cards golden that failed under 3.50.3, from the same dialog scrim change.
 - Add `material_ui` ^1.13.0 and `cupertino_ui` ^1.1.8 as dependencies.
 - Require `flutter_svg` ^2.0.17 (was ^2.0.10+1). The package uses `SvgPicture.network(errorBuilder:)`, which 2.0.17 added.
+- Rename the `date_picker_integration_test.dart` and `time_picker_integration_test.dart` widget tests to `*_picker_confirm_test.dart`. They do not run an app.
 - `MemoryAdaptiveCardContentProvider` returns `Future.syncValue` (`future_sync_value` lint).
 - Fix the image URL in the `example14` test sample, which had an extra `assets/` path segment (`adaptivecards.io/content/assets/...`) that matched no hosted file. It now uses the same `content/Mostly%20Cloudy-Square.png` path as the other samples.
 - Point test sample images and the README logo at `raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/`. The previous `adaptivecards.io/content/*` and `cdn.adaptivecards.io/assets/*` URLs return 404. `airplane.png` becomes `Airplane.png` to match the upstream file name.

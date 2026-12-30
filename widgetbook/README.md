@@ -36,6 +36,20 @@ When you add JSON under a **new** folder in `lib/samples/` (for example `lib/sam
 
 Existing sample roots already listed in `pubspec.yaml` include `lib/samples/charts/`, `lib/samples/v1.4/`, `lib/samples/v1.5/`, `lib/samples/v1.6/`, and per-element folders such as `lib/samples/text_block/`.
 
+## Integration tests
+
+[`integration_test/app_test.dart`](integration_test/app_test.dart) runs on a real device, desktop, or simulator, with the platform plugins that widget tests do not have. It covers the app starting on a story, picking and submitting a date and a time, submitting an input inside an `Action.ShowCard`, and playing the sample video.
+
+```zsh
+cd widgetbook
+fvm flutter test integration_test -d macos
+fvm flutter test integration_test -d <simulator id>   # ids: fvm flutter devices
+```
+
+- They are not run in CI. Run them before a release, and after a Flutter SDK, picker, or media change.
+- The video test downloads its clip, so it needs a network connection.
+- `fvm flutter test` without a path runs only `test/`.
+
 ## Interactive host demos (not JSON-only)
 
 Some stories wire host callbacks so behavior is visible beyond static card JSON.
