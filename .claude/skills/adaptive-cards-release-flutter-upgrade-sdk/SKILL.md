@@ -72,4 +72,5 @@ Ensure that the new SDK version does not break existing code or cause new lintin
 - Ensure dependencies are resolved (using `fvm flutter pub get` or `upgrade` at the workspace root).
 - Run `fvm flutter analyze` to catch any new static analysis errors or deprecations introduced by the newer SDK.
 - Run `fvm flutter test` to ensure all tests continue to pass.
+- Run `fvm flutter build apk --debug` in `widgetbook/` and `adaptive_chat_client/`. CI builds only `widgetbook`, and `flutter test` does not exercise `android/`.
 - Fix any deprecations or breaking changes introduced by the new Flutter/Dart version before committing.

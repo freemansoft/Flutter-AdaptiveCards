@@ -1,8 +1,8 @@
 # Checks the widgetbook sample app: static analysis, the catalog test, that the
-# committed generated code is current, and Dart formatting. widgetbook/ is a
-# sample, not a published package, so it has its own workflow like the Adaptive
-# Chat demo apps (chat-apps.yml). Package tests and gates are in
-# packages-test.yml and packages-validate.yml.
+# committed generated code is current, a debug Android build, and Dart
+# formatting. widgetbook/ is a sample, not a published package, so it has its
+# own workflow like the Adaptive Chat demo apps (chat-apps.yml). Package tests
+# and gates are in packages-test.yml and packages-validate.yml.
 #
 # Scoped `push` to main to avoid duplicate runs on branches with an open PR
 # (matches the other workflows).
@@ -52,6 +52,17 @@ jobs:
             git diff -- .
             exit 1
           fi
+        working-directory: ./widgetbook
+
+      # `flutter test` never touches android/, so without this step a Flutter
+      # upgrade that needs newer Gradle, Android Gradle Plugin or Kotlin versions
+      # breaks the app while CI stays green. Runs even when an earlier check
+      # fails, because an upgrade can break the tests and the Android tooling at
+      # once. Uses the runner's default JDK (17, the minimum) and Android SDK;
+      # the build downloads the NDK version Flutter pins, which the image lacks.
+      - name: Build Android debug APK
+        if: ${{ !cancelled() }}
+        run: flutter build apk --debug
         working-directory: ./widgetbook
 
       # Needs pub get, so the very_good_analysis include in
