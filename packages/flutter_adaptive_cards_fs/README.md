@@ -619,21 +619,12 @@ Compatability changes should be captured in the Changelog section below
 
 ## Flutter Version
 
-Flutter versioning is managed with `fvm`. The current Flutter version is as follows..
+Version 0.18.0 requires Dart 3.14 and is developed and tested with Flutter 3.50.3 (Dart 3.14.3).
 
-```powershell
-PS C:\dev\flutter> flutter --version
-Flutter 3.44.0 • channel stable • https://github.com/flutter/flutter.git
-Framework • revision 559ffa3f75 (10 days ago) • 2026-05-15 14:13:13 -0700
-Engine • hash fcf463a2242790d1fdcd9d044f533080f5022e18 (revision 4c525dac5e) (10 days ago) • 2026-05-15 19:00:04.000Z
-Tools • Dart 3.12.0 • DevTools 2.57.0
-```
-
-You can move to this version of flutter by installing fvm and then:
+Contributors get that version through `fvm`. The repository's [`.fvmrc`](https://github.com/freemansoft/Flutter-AdaptiveCards/blob/main/.fvmrc) pins it, so running this from the repository root installs it:
 
 ```zsh
-fvm install 3.44.0
-#fvm use 3.44.0
+fvm install
 ```
 
 Released Flutter / Dart bundling versions are located here: <https://docs.flutter.dev/release/archive?tab=windows>

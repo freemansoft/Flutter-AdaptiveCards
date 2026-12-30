@@ -288,7 +288,8 @@ announces its name:
   is `Input.Time`, described next.
 - **An empty `Input.Time` shows author text, not a time.** Until a time is picked,
   the button shows `placeholder`, then `label`, and Submit sends no time. The
-  picker opens at the current time. A button with neither text would be blank, so
+  picker opens at the current time, or at the nearest time that `min` and `max`
+  allow. A button with neither text would be blank, so
   it shows Flutter's localized `MaterialLocalizations.timePickerDialHelpText`
   ("Select time"), which is also its accessible name.
 - **`Input.Toggle` has two texts.** When a toggle has both, `label` is shown above

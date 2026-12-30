@@ -2,8 +2,8 @@
 
 ## [0.18.0]
 
+- **Breaking:** cards must be rendered under `MaterialApp` from `package:material_ui`. In the host app, replace `package:flutter/material.dart` imports with `package:material_ui/material_ui.dart`; `MaterialApp` keeps its name. Under the SDK `MaterialApp`, cards ignore the host theme, and several inputs, including `Input.Text`, `Input.Number`, and `Input.Date`, throw "No MaterialLocalizations found". See the [`package:material_ui` section](https://github.com/freemansoft/Flutter-AdaptiveCards/blob/main/packages/flutter_adaptive_cards_fs/README.md#material-comes-from-packagematerial_ui) of the `flutter_adaptive_cards_fs` README.
 - Require Dart SDK 3.14 and Flutter 3.50.3.
-- Import Material from `package:material_ui` instead of the deprecated `package:flutter/material.dart`. Host apps render cards under a `material_ui` `MaterialApp`.
 - Add `material_ui` ^1.13.0 as a dependency.
 - Regenerate macOS goldens for the Flutter 3.50.3 engine and fl_chart 1.3.2.
 - Replace the Linux `v1_6_donut` and `v1_6_pie` goldens with the CI-rendered images. They differed by 0.27% and 0.26%, at slice edges and separators only.
