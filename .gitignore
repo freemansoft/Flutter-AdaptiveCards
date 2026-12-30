@@ -1,5 +1,8 @@
-# Might want to version lock files if ever doing releases
+# The root lock file covers the Flutter workspace (packages and sample apps) and
+# is tracked so local runs and CI resolve the same versions. The Dart-only
+# adaptive_chat_server_dart is outside the workspace and floats on purpose.
 **/pubspec.lock
+!/pubspec.lock
 .fvm/
 # transient docs used to drive AI code generation
 .requirements/

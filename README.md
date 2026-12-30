@@ -92,7 +92,7 @@ The [adaptive_explorer](adaptive_explorer/) app is a **desktop design studio** f
 
 - **Open Template** — load an Adaptive Card template or fully resolved card JSON.
 - **Open Data** (optional) — load a data file; the app merges template + data with `flutter_adaptive_template_fs` and previews the result.
-- Edit template, data, or merged JSON in tabs (`json_editor_flutter`) and save changes.
+- Edit template, data, or merged JSON in tabs (`json_studio`) and save changes.
 - Watch the filesystem: when the open template or data file changes on disk, the preview refreshes automatically.
 - Resize the split between preview and editor with the divider (preview above editor in portrait, side-by-side in landscape).
 
