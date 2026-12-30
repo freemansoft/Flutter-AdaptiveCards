@@ -16,6 +16,7 @@
 - Add `test/sample_accessibility_test.dart`, which runs the `accessibility_tools` checkers over the first render of every sample card at the mobile and desktop tap-target sizes. Samples whose author data is incomplete are listed with exact counts.
 - Add `altText` to the Media elements in `media/example1.json` and a `title` to the card-level `selectAction` in `adaptive_card_element/select_action.json`.
 - Add a CI workflow (`.github/workflows/widgetbook.yml`) that runs `flutter analyze`, the catalog test, a check that the committed generated code matches `build_runner` output, and `dart format`.
+- Add `integration_test/app_test.dart`, which runs the app and sample cards on a real device, desktop, or simulator: startup, date and time picking, a ShowCard input, and video playback. It is run manually, not in CI.
 
 ## [0.17.0]
 
