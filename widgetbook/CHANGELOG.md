@@ -2,7 +2,7 @@
 
 ## [0.19.0]
 
-- no changes yet
+- Add a debug Android build (`flutter build apk --debug`) to the CI workflow, so a Flutter upgrade that needs newer Android build tooling fails CI.
 
 ## [0.18.0]
 
