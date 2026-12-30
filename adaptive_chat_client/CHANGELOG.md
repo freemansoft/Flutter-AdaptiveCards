@@ -5,6 +5,7 @@
 - Require Dart SDK 3.14 and Flutter 3.50.3.
 - Raise the Android build tooling to the Flutter 3.50.3 template versions: Android Gradle Plugin 9.3.1 (from 9.1.0), Gradle 9.5.0 (from 9.3.1), Kotlin 2.4.20 (from 2.4.0). Flutter 3.50.3 requires Android Gradle Plugin 9.1.1 or later, so `flutter build apk` failed with the previous versions.
 - Migrate to `package:material_ui`; regenerated `AppLocalizations` uses `GlobalMaterialLocalizations.delegates` from `material_ui`. Drop the direct `flutter_localizations` dependency.
+- Register `flutter_adaptive_media_fs` for chat bubbles, so `Media` elements still play inline.
 
 ## [0.17.0]
 

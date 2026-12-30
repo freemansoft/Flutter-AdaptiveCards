@@ -17,8 +17,8 @@ Use this skill as a "Final Gate" for any PR or significant change. Cross-referen
 
 - [ ] **FVM usage**: Are all commands (`flutter`, `dart`) executed via `fvm`?
 - [ ] **Analysis**: Does the code pass `fvm flutter analyze`? (Compliance with `very_good_analysis`).
-- [ ] **Changelog**: Has `CHANGELOG.md` been updated in the affected packages following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)?
-- [ ] **Release / post-publish** (if applicable): Follow `adaptive-cards-release-engineer` — all **six** `version:` fields match, **six** changelogs have matching top `## [<version>]` sections, and `flutter_adaptive_charts_fs` and `flutter_adaptive_cards_host_fs` use `flutter_adaptive_cards_fs: ^<version>`.
+- [ ] **Changelog**: Does each affected published package's `CHANGELOG.md` cover the changes its consumers would notice, following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)? Internal changes need no bullet, and changes superseded within the same release are described by their net result.
+- [ ] **Release / post-publish** (if applicable): Follow `adaptive-cards-release-engineer` — all **seven** `version:` fields match, **seven** changelogs have matching top `## [<version>]` sections, and `flutter_adaptive_charts_fs`, `flutter_adaptive_media_fs`, and `flutter_adaptive_cards_host_fs` use `flutter_adaptive_cards_fs: ^<version>`.
 - [ ] **Formatting**: Has `dart_format` been run on all modified files?
 - [ ] **Public `///` docs**: Do exported API changes in library packages explain why and how to use the API (not implementation steps)? See **`adaptive-cards-public-api-docs`**.
 

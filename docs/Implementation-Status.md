@@ -9,7 +9,7 @@ This is the **index** of implementation status across the Flutter-AdaptiveCards 
 > [!IMPORTANT]
 > When a component's implementation/tests/notes status **or its known gaps** change, update the **owning package's README** (e.g. [`packages/flutter_adaptive_cards_fs/README.md` → Implementation status](../packages/flutter_adaptive_cards_fs/README.md#implementation-status), which has its own legend + `### Known gaps`) — **not** this index. Only edit this page for the project-level roadmap, history, or pointers.
 
-**Optional packages:** Charts and templating are **not** in the core library — see [optional-packages-and-extensions.md](./optional-packages-and-extensions.md).
+**Optional packages:** Charts, inline media playback, and templating are **not** in the core library — see [optional-packages-and-extensions.md](./optional-packages-and-extensions.md).
 
 **June 2026 feature plan (complete):** Workstreams **A–G** in [2026-06-08-refresh-icon-charts-text-features.plan.md](./superpowers/plans/2026-06-08-refresh-icon-charts-text-features.plan.md). **Backend invoke (complete):** [backend-host-integration.md](./backend-host-integration.md).
 
@@ -28,7 +28,7 @@ The per-element tables for core **Card Elements, Containers, Root `AdaptiveCard`
 
 ➡️ **[`flutter_adaptive_cards_fs` README → Implementation status](../packages/flutter_adaptive_cards_fs/README.md#implementation-status)**
 
-Other packages: [charts](../packages/flutter_adaptive_charts_fs/README.md#implementation-status) · [templating](../packages/flutter_adaptive_template_fs/README.md#feature-coverage) · [backend host](../packages/flutter_adaptive_cards_host_fs/README.md#implementation-status).
+Other packages: [charts](../packages/flutter_adaptive_charts_fs/README.md#implementation-status) · [media playback](../packages/flutter_adaptive_media_fs/README.md#implementation-status) · [templating](../packages/flutter_adaptive_template_fs/README.md#feature-coverage) · [backend host](../packages/flutter_adaptive_cards_host_fs/README.md#implementation-status).
 
 ---
 
@@ -48,6 +48,7 @@ Packages outside **`flutter_adaptive_cards_fs`** that hosts opt into explicitly.
 | -------------------------------- | ----------------------------------------------------- | -------------- | ---------- | ----------------------------------------------------------------- |
 | `flutter_adaptive_template_fs`   | Adaptive Cards templating (`$data`, `$when`, …)       | ✅ Complete    | ✅ Yes     | [adaptive-template-design.md](./adaptive-template-design.md)      |
 | `flutter_adaptive_charts_fs`     | `Chart.*` elements (fl_chart + gauge `CustomPainter`) | ⚠️ Partial     | ⚠️ Limited | [charts README](../packages/flutter_adaptive_charts_fs/README.md) |
+| `flutter_adaptive_media_fs`      | Inline playback for `Media` (chewie + video_player)   | ⚠️ Partial     | ✅ Yes     | [media README](../packages/flutter_adaptive_media_fs/README.md)   |
 | `flutter_adaptive_cards_host_fs` | Backend invoke serialize → POST → parse → apply       | ✅ Complete    | ✅ Yes     | [backend-host-integration.md](./backend-host-integration.md)      |
 
 ---
@@ -75,9 +76,9 @@ _None currently — the prior top priorities (`Layout.AreaGrid` + `grid.area` an
 
 ### Low priority
 
-1. **Test coverage**: Expand tests for partial implementations (charts, Media, Table).
+1. **Test coverage**: Expand tests for partial implementations (charts, Table).
 2. **Documentation**: Add `Custom-Extensions.md` index (see [docs/README.md](./README.md#missingrecommended-documentation)).
-3. **`CaptionSource`**: Render parsed caption tracks (VTT) on the Media video surface.
+3. **`CaptionSource`**: Render parsed caption tracks (VTT) on the video surface in `flutter_adaptive_media_fs`.
 4. **`bleed`**: Container full-bleed layouts.
 5. **Adaptive Expressions**: `select`/`where` collection functions in templating (require lazy lambda evaluation; other collection and date functions are now implemented).
 6. **`Icon` catalog long tail**: The Fluent name catalog now maps ~210 names (`lib/src/utils/fluent_icon_map.dart`); expand further for uncommon hub icon names that still fall back to `help_outline`.
@@ -117,12 +118,20 @@ fvm flutter test --exclude-tags=golden
 cd packages/flutter_adaptive_charts_fs
 fvm flutter test --exclude-tags=golden
 
+# Run the media playback package tests
+cd packages/flutter_adaptive_media_fs
+fvm flutter test
+
 # Note: Golden tests are platform-specific and stored in subdirectories (e.g., gold_files/linux/)
 ```
 
 ---
 
 ## Recently completed
+
+### `Media` playback in its own package (0.18.0)
+
+- The inline video player moved from `flutter_adaptive_cards_fs` to the opt-in [`flutter_adaptive_media_fs`](../packages/flutter_adaptive_media_fs/README.md). The core `Media` element shows the same poster and opens the first source url when tapped. The core dependency tree goes from 79 packages to 61. See [optional-packages-and-extensions.md](./optional-packages-and-extensions.md#why-inline-video-playback-is-a-separate-package).
 
 ### Teams `roundedCorners` on all five elements (2026-07-19)
 

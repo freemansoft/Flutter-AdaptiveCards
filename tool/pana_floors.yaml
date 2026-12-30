@@ -11,14 +11,20 @@
 #
 # flutter_adaptive_cards_test_support is intentionally omitted: it is publish_to: none.
 #
-# flutter_adaptive_charts_fs and flutter_adaptive_cards_host_fs have LOW floors on
-# purpose. pana resolves every package as if already published, so their dependency
-# on `flutter_adaptive_cards_fs: ^<unreleased version>` fails version solving for the
+# flutter_adaptive_charts_fs, flutter_adaptive_media_fs, and
+# flutter_adaptive_cards_host_fs have LOW floors on purpose. pana resolves every
+# package as if already published, so their dependency on
+# `flutter_adaptive_cards_fs: ^<unreleased version>` fails version solving for the
 # whole development cycle and costs them 110 points. Their score only becomes
 # meaningful right after the core package is published at the matching version --
 # see docs/pub-score-pana.md and the adaptive-cards-release-engineer skill.
+#
+# flutter_adaptive_media_fs starts at 30: pana clones the repository's default branch
+# to verify the `repository` URL, and the package is not on `main` yet. Raise it to 40
+# once it is merged.
 
 flutter_adaptive_cards_fs: 140
 flutter_adaptive_template_fs: 140
 flutter_adaptive_charts_fs: 40
+flutter_adaptive_media_fs: 30
 flutter_adaptive_cards_host_fs: 40

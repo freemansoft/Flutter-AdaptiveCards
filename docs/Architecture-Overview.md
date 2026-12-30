@@ -15,6 +15,7 @@ flowchart TB
   subgraph packages["Published on pub.dev"]
     core["flutter_adaptive_cards_fs\ncore renderer"]
     charts["flutter_adaptive_charts_fs\nChart.* extension"]
+    media["flutter_adaptive_media_fs\ninline Media playback"]
     template["flutter_adaptive_template_fs\ntemplating engine"]
     host["flutter_adaptive_cards_host_fs\nbackend invoke bridge"]
   end
@@ -25,11 +26,14 @@ flowchart TB
   end
 
   charts -->|"pub depends on"| core
+  media -->|"pub depends on"| core
   host -->|"pub depends on"| core
 
   wb -->|"path dependency"| core
   wb -->|"path dependency"| charts
+  wb -->|"path dependency"| media
   explorer -->|"path dependency"| core
+  explorer -->|"path dependency"| media
   explorer -->|"path dependency"| template
 
   template -.->|"expand() output rendered by"| core
@@ -37,12 +41,12 @@ flowchart TB
 
 **App package dependencies** (from each app’s `pubspec.yaml`):
 
-| App                   | `flutter_adaptive_cards_fs` | `flutter_adaptive_charts_fs` | `flutter_adaptive_template_fs` | `flutter_adaptive_cards_host_fs` |
-| --------------------- | --------------------------- | ---------------------------- | ------------------------------ | -------------------------------- |
-| **widgetbook**        | yes                         | yes                          | —                              | —                                |
-| **adaptive_explorer** | yes                         | —                            | yes                            | —                                |
+| App                   | `flutter_adaptive_cards_fs` | `flutter_adaptive_charts_fs` | `flutter_adaptive_media_fs` | `flutter_adaptive_template_fs` | `flutter_adaptive_cards_host_fs` |
+| --------------------- | --------------------------- | ---------------------------- | --------------------------- | ------------------------------ | -------------------------------- |
+| **widgetbook**        | yes                         | yes                          | yes                         | —                              | —                                |
+| **adaptive_explorer** | yes                         | —                            | yes                         | yes                            | —                                |
 
-`widgetbook` is a **sample demonstration app** (not published). It registers chart elements via `CardChartsRegistry.additionalChartElements` on `CardTypeRegistry` (see `generic_page.dart`, `chart_knobs_page.dart`, and related use cases). It does not pull in templating or the backend host package. Example-only guides: [`widgetbook-overlay-demos.md`](widgetbook-overlay-demos.md). `flutter_adaptive_cards_host_fs` is for production host apps; no in-repo sample app depends on it yet.
+`widgetbook` is a **sample demonstration app** (not published). It registers chart elements via `CardChartsRegistry.additionalChartElements` and the inline video player via `CardMediaRegistry.additionalMediaElements` on `CardTypeRegistry` (see `generic_page.dart`, `chart_knobs_page.dart`, and related use cases). It does not pull in templating or the backend host package. Example-only guides: [`widgetbook-overlay-demos.md`](widgetbook-overlay-demos.md). `flutter_adaptive_cards_host_fs` is for production host apps; no in-repo sample app depends on it yet.
 
 ## Core library component model
 
@@ -120,6 +124,7 @@ The repository is organized as a monorepo containing multiple related packages:
 
 - **`flutter_adaptive_cards_fs`**: The core library that parses Adaptive Card JSON into Flutter widgets. It handles element rendering, layout, styling via HostConfig, and user interactions.
 - **`flutter_adaptive_charts_fs`**: A supplemental library for rendering charting components (e.g., bar charts, pie charts) as extensions to the standard Adaptive Cards schema. **Not part of the core package** — see [optional-packages-and-extensions.md](./optional-packages-and-extensions.md).
+- **`flutter_adaptive_media_fs`**: Inline video playback for the `Media` element, built on `chewie` and `video_player`. It replaces the core element, which shows the poster and opens the source url. **Not part of the core package** — see [optional-packages-and-extensions.md](./optional-packages-and-extensions.md).
 - **`flutter_adaptive_template_fs`**: The templating engine that merges data JSON into template JSON (Adaptive Cards Templating language). **Not part of the core package** — see [optional-packages-and-extensions.md](./optional-packages-and-extensions.md).
 - **`flutter_adaptive_cards_host_fs`**: Optional backend invoke bridge (PlainJson and Teams adapters, HTTP client, `AdaptiveCardBackendHandlers`). **Not part of the core package** — see [backend-host-integration.md](./backend-host-integration.md) and [optional-packages-and-extensions.md](./optional-packages-and-extensions.md).
 - **`adaptive_explorer`**: A design studio desktop application that allows developers to author, preview, and debug Adaptive Cards, templates, and data payloads.
@@ -180,7 +185,7 @@ No third-party DI package is required at the app level.
 
 ## Optional packages and third-party isolation
 
-Charts and templating live in **separate packages** so apps that do not use those features do not pull in **fl_chart** or the templating evaluator. Optional extensions register through `CardTypeRegistry.addedElements` (for example `CardChartsRegistry.additionalChartElements`).
+Charts, inline video playback, and templating live in **separate packages** so apps that do not use those features do not pull in **fl_chart**, the **video_player** native plugins, or the templating evaluator. Optional extensions register through `CardTypeRegistry.addedElements` (for example `CardChartsRegistry.additionalChartElements` or `CardMediaRegistry.additionalMediaElements`). An added element also replaces a built-in element of the same type, which is how the player takes over `Media`.
 
 See [optional-packages-and-extensions.md](./optional-packages-and-extensions.md) for the full strategy, consumer checklist, and rules for future extension packages. Chart chrome, semantic colors, and **`Chart.Gauge`** were completed in the [June 2026 plan](./superpowers/plans/2026-06-08-refresh-icon-charts-text-features.plan.md) (workstreams D–F).
 

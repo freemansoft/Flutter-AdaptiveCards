@@ -10,16 +10,17 @@ This document explains why the monorepo splits Adaptive Cards capabilities acros
 
 ## Design goal
 
-**`flutter_adaptive_cards_fs` stays lean.** Host apps that only render standard card JSON should not transitively depend on charting libraries, templating engines, or other heavy optional stacks unless they explicitly add those packages.
+**`flutter_adaptive_cards_fs` stays lean.** Host apps that only render standard card JSON should not transitively depend on charting libraries, video players, templating engines, or other heavy optional stacks unless they explicitly add those packages.
 
 This is the same strategy used today for:
 
-| Package                                                                         | Purpose                                                                                                                                                           | Third-party deps avoided in core                                       |
-| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| [`flutter_adaptive_cards_fs`](../packages/flutter_adaptive_cards_fs/)           | Core renderer (elements, inputs, actions, HostConfig)                                                                                                             | — (baseline)                                                           |
-| [`flutter_adaptive_template_fs`](../packages/flutter_adaptive_template_fs/)     | Adaptive Cards templating (`$data`, `$when`, `json()`, etc.)                                                                                                      | Templating evaluator not required for static cards                     |
-| [`flutter_adaptive_charts_fs`](../packages/flutter_adaptive_charts_fs/)         | `Chart.*` elements (bar, line, pie, donut, gauge) — bar/line/pie via [fl_chart](https://pub.dev/packages/fl_chart); gauge via `CustomPainter` in the same package | **fl_chart** not pulled into apps that never render charts             |
-| [`flutter_adaptive_cards_host_fs`](../packages/flutter_adaptive_cards_host_fs/) | Backend invoke bridge — serialize Submit/Execute/Refresh/`onChange`, POST, parse patches or full card replacement, wire `InheritedAdaptiveCardHandlers`           | **`http`** and invoke glue not required for static or hand-wired hosts |
+| Package                                                                         | Purpose                                                                                                                                                           | Third-party deps avoided in core                                                                  |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [`flutter_adaptive_cards_fs`](../packages/flutter_adaptive_cards_fs/)           | Core renderer (elements, inputs, actions, HostConfig)                                                                                                             | — (baseline)                                                                                      |
+| [`flutter_adaptive_template_fs`](../packages/flutter_adaptive_template_fs/)     | Adaptive Cards templating (`$data`, `$when`, `json()`, etc.)                                                                                                      | Templating evaluator not required for static cards                                                |
+| [`flutter_adaptive_charts_fs`](../packages/flutter_adaptive_charts_fs/)         | `Chart.*` elements (bar, line, pie, donut, gauge) — bar/line/pie via [fl_chart](https://pub.dev/packages/fl_chart); gauge via `CustomPainter` in the same package | **fl_chart** not pulled into apps that never render charts                                        |
+| [`flutter_adaptive_media_fs`](../packages/flutter_adaptive_media_fs/)           | Inline playback for the `Media` element, via [chewie](https://pub.dev/packages/chewie) and [video_player](https://pub.dev/packages/video_player)                  | **chewie**, **video_player**, and their native plugins not pulled into apps that never play video |
+| [`flutter_adaptive_cards_host_fs`](../packages/flutter_adaptive_cards_host_fs/) | Backend invoke bridge — serialize Submit/Execute/Refresh/`onChange`, POST, parse patches or full card replacement, wire `InheritedAdaptiveCardHandlers`           | **`http`** and invoke glue not required for static or hand-wired hosts                            |
 
 Future optional packages should follow the same pattern (see the completed [June 2026 implementation plan](./superpowers/plans/2026-06-08-refresh-icon-charts-text-features.plan.md) for refresh, Icon, chart chrome/gauge, and RichTextBlock work).
 
@@ -47,6 +48,28 @@ Registered chart type strings (merge via `CardChartsRegistry.additionalChartElem
 | `Chart.Pie`                   | fl_chart pie                                                    |
 | `Chart.Donut`                 | fl_chart donut                                                  |
 | `Chart.Gauge`                 | `CustomPainter` semicircular gauge (same package; not fl_chart) |
+
+## Why inline video playback is a separate package
+
+`Media` is a standard schema element, so the core package has to render it. Playing it needs **chewie** and **video_player**, which add 18 packages to a host app, including native plugins. Only the `Media` element used them.
+
+The core package therefore has a built-in `Media` element without a player, and [`flutter_adaptive_media_fs`](../packages/flutter_adaptive_media_fs/) replaces it:
+
+|                              | Core only                                           | With `flutter_adaptive_media_fs`                       |
+| ---------------------------- | --------------------------------------------------- | ------------------------------------------------------ |
+| Before the tap               | `poster` with a play button                         | The same                                               |
+| On tap                       | Opens the first source url through `Action.OpenUrl` | Plays the video inside the card                        |
+| Url policy denies the source | Not opened                                          | No player is created; the poster stays                 |
+| `url` overlay                | The new url is opened                               | The new url is played; a running player restarts on it |
+| Windows and Linux            | Opens the url                                       | No player; the poster stays                            |
+| Web                          | Opens the url                                       | Plays the video inside the card                        |
+| No usable source url         | Poster without a play button                        | The play button does nothing                           |
+
+The core element uses the open-url action from the host's `ActionTypeRegistry`. The URI policy, the `onOpenUrl` handler, and the `launchUrl` fallback apply as they do for a card's own `Action.OpenUrl`.
+
+Both elements draw the poster and its frame with `MediaPoster` and `MediaFrame`, exported from `flutter_adaptive_cards_extend_fs.dart`, so a card has the same layout and accessible name either way.
+
+**Core boundary:** Do not add a video player dependency to `flutter_adaptive_cards_fs`.
 
 ## Why templating is a separate package
 
@@ -82,6 +105,7 @@ Optional capabilities integrate through the same **registry merge** pattern:
 ```dart
 import 'package:flutter_adaptive_cards_fs/flutter_adaptive_cards_fs.dart';
 import 'package:flutter_adaptive_charts_fs/flutter_adaptive_charts_fs.dart';
+import 'package:flutter_adaptive_media_fs/flutter_adaptive_media_fs.dart';
 
 AdaptiveCardsCanvas.map(
   content: cardJson,
@@ -89,6 +113,7 @@ AdaptiveCardsCanvas.map(
   cardTypeRegistry: CardTypeRegistry(
     addedElements: {
       ...CardChartsRegistry.additionalChartElements,
+      ...CardMediaRegistry.additionalMediaElements,
       // ...other extension registries
     },
     overlayExtensions: CardChartsRegistry.overlayExtensions,
@@ -101,18 +126,19 @@ AdaptiveCardsCanvas.map(
 1. **Depend on core, not the other way around** — `flutter_adaptive_cards_fs` must not depend on extension packages.
 2. **Export a registry map** — e.g. `CardChartsRegistry.additionalChartElements` and `CardChartsRegistry.overlayExtensions`, not silent auto-registration inside core.
 3. **Document opt-in** — README and [Implementation-Status.md](./Implementation-Status.md) must state that the feature is optional and list the extra `pubspec` dependency.
-4. **Widgetbook / explorer** — **sample apps** may depend on all packages; production hosts choose subsets. [widgetbook](../widgetbook/) (demonstration gallery) merges chart registries for chart samples; [adaptive_explorer](../adaptive_explorer/README.md) does **not** render `Chart.*` types unless the host wires `CardChartsRegistry.additionalChartElements`. See [`documentation-scope.md`](documentation-scope.md).
+4. **Widgetbook / explorer** — **sample apps** may depend on all packages; production hosts choose subsets. [widgetbook](../widgetbook/) (demonstration gallery) merges the chart and media registries for its samples; [adaptive_explorer](../adaptive_explorer/README.md) registers inline media playback but does **not** render `Chart.*` types unless the host wires `CardChartsRegistry.additionalChartElements`. See [`documentation-scope.md`](documentation-scope.md).
 5. **Split again only when necessary** — if a future extension needs a fundamentally different dependency tree than its siblings, consider a separate package rather than bloating an existing optional package. **`Chart.Gauge` stays in `flutter_adaptive_charts_fs`** (CustomPainter alongside fl_chart charts).
 
 ### Built-in vs optional elements
 
-| Category                                                                       | Location                         | Registration                                             |
-| ------------------------------------------------------------------------------ | -------------------------------- | -------------------------------------------------------- |
-| Standard schema elements (`TextBlock`, `Input.Text`, …)                        | Core `CardTypeRegistry` switch   | Automatic                                                |
-| Hub / Teams extensions shipped with this repo (`Badge`, `Carousel`, `Icon`, …) | Core registry (no extra pubspec) | Automatic                                                |
-| Heavy or niche extensions (`Chart.*` including gauge)                          | Optional charts package          | Host merges `CardChartsRegistry.additionalChartElements` |
-| Backend invoke round-trips                                                     | Optional host package            | Host wraps card with `AdaptiveCardBackendHandlers`       |
-| Host-specific widgets                                                          | Host app                         | Host merges `addedElements`                              |
+| Category                                                                       | Location                                                  | Registration                                                                             |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Standard schema elements (`TextBlock`, `Input.Text`, …)                        | Core `CardTypeRegistry` switch                            | Automatic                                                                                |
+| Hub / Teams extensions shipped with this repo (`Badge`, `Carousel`, `Icon`, …) | Core registry (no extra pubspec)                          | Automatic                                                                                |
+| Heavy or niche extensions (`Chart.*` including gauge)                          | Optional charts package                                   | Host merges `CardChartsRegistry.additionalChartElements`                                 |
+| Heavy renderer for a standard element (`Media` playback)                       | Core poster element; player in the optional media package | Host merges `CardMediaRegistry.additionalMediaElements`, which replaces the core element |
+| Backend invoke round-trips                                                     | Optional host package                                     | Host wraps card with `AdaptiveCardBackendHandlers`                                       |
+| Host-specific widgets                                                          | Host app                                                  | Host merges `addedElements`                                                              |
 
 ## Consumer checklist
 
@@ -125,6 +151,16 @@ dependencies:
 ```
 
 Merge `CardChartsRegistry.additionalChartElements` and `CardChartsRegistry.overlayExtensions` into `CardTypeRegistry`.
+
+**Inline video playback**
+
+```yaml
+dependencies:
+  flutter_adaptive_cards_fs: ^0.18.0
+  flutter_adaptive_media_fs: ^0.18.0
+```
+
+Merge `CardMediaRegistry.additionalMediaElements` into `CardTypeRegistry.addedElements`. There is no overlay extension to register.
 
 **Templating only**
 
@@ -157,7 +193,7 @@ dependencies:
   flutter_adaptive_cards_fs: ^0.10.0
 ```
 
-Do not import chart, template, or host packages. Cards containing unknown `Chart.*` types render via element `fallback` or `AdaptiveUnknown`. Wire action callbacks manually via **`InheritedAdaptiveCardHandlers`** when not using the host package.
+Do not import chart, media, template, or host packages. Cards containing unknown `Chart.*` types render via element `fallback` or `AdaptiveUnknown`. `Media` shows its poster and opens the source url when tapped. Wire action callbacks manually via **`InheritedAdaptiveCardHandlers`** when not using the host package.
 
 ## Related documentation
 
@@ -170,8 +206,9 @@ Do not import chart, template, or host packages. Cards containing unknown `Chart
 - [flutter_adaptive_cards_host_fs README](../packages/flutter_adaptive_cards_host_fs/README.md) — `AdaptiveCardBackendHandlers` quick start
 - [flutter_adaptive_cards_fs README](../packages/flutter_adaptive_cards_fs/README.md) — core library usage
 - [flutter_adaptive_charts_fs README](../packages/flutter_adaptive_charts_fs/README.md) — chart types and HostConfig color/layout
+- [flutter_adaptive_media_fs README](../packages/flutter_adaptive_media_fs/README.md) — inline `Media` playback and supported platforms
 - [flutter_adaptive_template_fs README](../packages/flutter_adaptive_template_fs/README.md) — templating `Evaluator` API
 
 ---
 
-_Last updated: 2026-06-09_
+_Last updated: 2026-12-30_

@@ -28,7 +28,7 @@
     },
     {
       "label": "pana: all packages",
-      "detail": "Scores all four published packages and prints the table (never fails).",
+      "detail": "Scores all five published packages and prints the table (never fails).",
       "type": "shell",
       "command": "fvm dart run tool/pana/check_pana.dart --report-only",
       "group": "test",
@@ -60,6 +60,7 @@
         "flutter_adaptive_cards_fs",
         "flutter_adaptive_template_fs",
         "flutter_adaptive_charts_fs",
+        "flutter_adaptive_media_fs",
         "flutter_adaptive_cards_host_fs"
       ],
       "default": "flutter_adaptive_cards_fs"

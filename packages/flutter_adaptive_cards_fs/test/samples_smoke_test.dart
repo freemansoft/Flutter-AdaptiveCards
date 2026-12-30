@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,13 +13,6 @@ void main() {
     HttpOverrides.global = MyTestHttpOverrides();
   });
 
-  // The Video player doesn't work on windows or linux
-  // https://pub.dev/packages/video_player
-  // PLatform doesn't have Platform.isWeb
-  if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS || kIsWeb) {}
-
-  // 15 has a video player in it
-  // 16 should be testable
   for (int i = 1; i <= 14; i++) {
     testWidgets('example$i smoke test', (tester) async {
       Widget widget = getTestWidgetFromPath(path: 'example$i.json');

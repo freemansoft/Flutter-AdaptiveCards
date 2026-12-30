@@ -49,7 +49,7 @@ Find them the same way — a hand-maintained list here goes stale every time a p
 git grep -n "^  sdk:" -- '*/pubspec.yaml' 'pubspec.yaml'
 ```
 
-That currently spans the four published packages, `flutter_adaptive_cards_test_support`, `adaptive_explorer`, `widgetbook`, both Adaptive Chat apps, and the root workspace `pubspec.yaml`.
+That currently spans the five published packages, `flutter_adaptive_cards_test_support`, `adaptive_explorer`, `widgetbook`, both Adaptive Chat apps, and the root workspace `pubspec.yaml`.
 
 - Update each `environment:` constraint to match the new minimum Dart SDK (and optionally Flutter SDK) corresponding to the new Flutter version.
 

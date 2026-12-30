@@ -3,7 +3,6 @@
 ## [0.18.0]
 
 - Require Dart SDK 3.14 and Flutter 3.50.3.
-- Point the `Agenda` template test sample images at `raw.githubusercontent.com/microsoft/AdaptiveCards/main/source/nodejs/adaptivecards-site/themes/adaptivecards/source/content/`. The previous `adaptivecards.io/content/*` URLs return 404.
 
 ## [0.17.0]
 

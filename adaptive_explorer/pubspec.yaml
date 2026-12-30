@@ -35,6 +35,8 @@ dependencies:
     sdk: flutter
   flutter_adaptive_cards_fs:
     path: ../packages/flutter_adaptive_cards_fs
+  flutter_adaptive_media_fs:
+    path: ../packages/flutter_adaptive_media_fs
   flutter_adaptive_template_fs:
     path: ../packages/flutter_adaptive_template_fs
   json_studio: ^0.2.3

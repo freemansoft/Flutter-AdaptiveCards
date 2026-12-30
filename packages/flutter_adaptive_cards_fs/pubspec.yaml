@@ -9,10 +9,6 @@ environment:
 resolution: workspace
 
 dependencies:
-  # Content
-  # Video player with controls - Android, IOS, MACOS, WEB https://pub.dev/packages/chewie
-  # Could investigate video_player_media_kit - Android, IOS, LINUX, MACOS, Web, WINDOWS
-  chewie: ^1.13.0
   cupertino_ui: ^1.1.8
   flutter:
     sdk: flutter
@@ -28,7 +24,6 @@ dependencies:
 
   material_ui: ^1.13.0
   url_launcher: ^6.3.2
-  video_player: ^2.10.0
 
 dev_dependencies:
   flutter_adaptive_cards_test_support:
@@ -36,7 +31,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   very_good_analysis: ^11.0.0
-  video_player_platform_interface: ^6.9.0
 
 flutter:
   uses-material-design: true

@@ -17,6 +17,8 @@ dependencies:
     path: ../packages/flutter_adaptive_cards_host_fs
   flutter_adaptive_charts_fs:
     path: ../packages/flutter_adaptive_charts_fs
+  flutter_adaptive_media_fs:
+    path: ../packages/flutter_adaptive_media_fs
   http: ^1.2.2
   intl: ^0.20.2
   material_ui: ^1.13.0

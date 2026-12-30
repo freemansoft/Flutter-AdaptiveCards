@@ -6,7 +6,7 @@ doc_type: how-to
 
 CI scores each **published** package with [`pana`](https://pub.dev/packages/pana),
 the same tool pub.dev uses, and enforces a **ratchet floor** per package so the
-score cannot silently regress. This page documents how the gate works, why two
+score cannot silently regress. This page documents how the gate works, why three
 packages have deliberately low floors, and how to update it.
 
 ## How the score is measured (CI == local)
@@ -24,7 +24,7 @@ Two properties keep CI and local identical:
 
 - **`--no-dartdoc` is always passed.** It drops pana's 10 dartdoc-coverage
   points, so the **maximum is 150, not 160**. Dartdoc is by far the slowest part
-  of a pana run; skipping it keeps a four-package sweep near 5–8 minutes.
+  of a pana run; skipping it kept a sweep near 5–8 minutes when there were four packages.
 - **pana runs under the script's own Dart SDK.** The script spawns
   `Platform.resolvedExecutable pub global run pana`, so it uses fvm's pinned
   Dart locally and flutter-action's Dart in CI. pana derives the Flutter SDK
@@ -52,12 +52,12 @@ package is `dart format`-clean. Before a release, check the whole package:
 fvm dart format --output=none --set-exit-if-changed packages/
 ```
 
-## Why charts and host score 40
+## Why charts, media, and host score 40
 
 **pana resolves every package as if it were already published.** It copies the
 package into a temp directory, ignores the pub workspace, and strips
-`pubspec_overrides.yaml`. So `flutter_adaptive_charts_fs` and
-`flutter_adaptive_cards_host_fs`, which depend on
+`pubspec_overrides.yaml`. So `flutter_adaptive_charts_fs`,
+`flutter_adaptive_media_fs`, and `flutter_adaptive_cards_host_fs`, which depend on
 `flutter_adaptive_cards_fs: ^<current version>`, fail version solving for the
 entire development cycle — the core package at that version is not on pub.dev yet:
 
@@ -75,6 +75,9 @@ Consequences:
 - Their floors in `tool/pana_floors.yaml` are set to the failing-resolution
   baseline (40), not to an aspirational number. The gate still catches a
   regression **below** that baseline.
+  `flutter_adaptive_media_fs` starts at 30. pana checks the `repository` URL
+  against `main`, which does not contain the package until it is merged. Raise its
+  floor to 40 after the merge.
 - **Their real score is only observable right after the core package is
   published** at the matching version. The `adaptive-cards-release-engineer`
   skill has a step for exactly that moment.

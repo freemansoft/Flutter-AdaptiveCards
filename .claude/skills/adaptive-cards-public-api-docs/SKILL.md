@@ -3,8 +3,8 @@ name: adaptive-cards-public-api-docs
 description: >
   Write public `///` documentation for exported Dart APIs. Use when adding or
   editing public classes, methods, getters, or fields in library packages
-  (flutter_adaptive_cards_fs, flutter_adaptive_charts_fs, flutter_adaptive_cards_host_fs,
-  flutter_adaptive_template_fs) or when reviewing doc-comment quality on exported APIs.
+  (flutter_adaptive_cards_fs, flutter_adaptive_charts_fs, flutter_adaptive_media_fs,
+  flutter_adaptive_cards_host_fs, flutter_adaptive_template_fs) or when reviewing doc-comment quality on exported APIs.
 ---
 
 # Public API Documentation (`///`)
@@ -17,8 +17,8 @@ They should **not** reiterate the steps the code is taking.
 Apply to every member exported from a package barrel file (for example
 `lib/flutter_adaptive_cards_fs.dart`, `lib/flutter_adaptive_charts_fs.dart`).
 
-**Lint enforcement:** `packages/flutter_adaptive_cards_fs` sets
-`public_member_api_docs: error` in `analysis_options.yaml` — every public member
+**Lint enforcement:** `packages/flutter_adaptive_cards_fs` and
+`packages/flutter_adaptive_media_fs` set `public_member_api_docs: error` in `analysis_options.yaml` — every public member
 under `lib/` must have a `///` summary (`fvm dart analyze lib`).
 
 Internal `lib/src/` helpers may use shorter docs, but follow the same principles when

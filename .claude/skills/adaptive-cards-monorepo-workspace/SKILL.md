@@ -18,6 +18,7 @@ Flutter-AdaptiveCards/           ← workspace root (pubspec.yaml declares works
 ├── packages/
 │   ├── flutter_adaptive_cards_fs/    ← MAIN LIBRARY (published to pub.dev)
 │   ├── flutter_adaptive_charts_fs/        ← charting extension package
+│   ├── flutter_adaptive_media_fs/         ← inline video playback extension package
 │   ├── flutter_adaptive_template_fs/      ← AdaptiveCard template merging package
 │   └── flutter_adaptive_cards_host_fs/    ← backend invoke bridge (published to pub.dev)
 ├── adaptive_explorer/           ← desktop editor/preview app (not published)
@@ -34,6 +35,7 @@ environment:
 workspace:
   - packages/flutter_adaptive_cards_fs
   - packages/flutter_adaptive_charts_fs
+  - packages/flutter_adaptive_media_fs
   - packages/flutter_adaptive_template_fs
   - packages/flutter_adaptive_cards_host_fs
   - widgetbook
@@ -77,6 +79,7 @@ specific package directory**, not the workspace root.
 | ------------------------- | ------------------------------------ | --------------------------- |
 | Run main library tests    | `packages/flutter_adaptive_cards_fs` | `fvm flutter test`          |
 | Run host package tests    | `packages/flutter_adaptive_cards_host_fs` | `fvm flutter test`      |
+| Run media package tests   | `packages/flutter_adaptive_media_fs` | `fvm flutter test`          |
 | Add a dep to main library | `packages/flutter_adaptive_cards_fs` | `fvm flutter pub add <pkg>` |
 | Run the explorer app      | `adaptive_explorer`                  | `fvm flutter run`           |
 | Run the widgetbook app    | `widgetbook`                         | `fvm flutter run`           |
@@ -110,6 +113,8 @@ The sample apps depend on the library packages using **path dependencies**
 dependencies:
   flutter_adaptive_cards_fs:
     path: ../packages/flutter_adaptive_cards_fs
+  flutter_adaptive_media_fs:
+    path: ../packages/flutter_adaptive_media_fs
   flutter_adaptive_template_fs:
     path: ../packages/flutter_adaptive_template_fs
 ```
@@ -121,6 +126,8 @@ dependencies:
     path: ../packages/flutter_adaptive_cards_fs
   flutter_adaptive_charts_fs:
     path: ../packages/flutter_adaptive_charts_fs
+  flutter_adaptive_media_fs:
+    path: ../packages/flutter_adaptive_media_fs
 ```
 
 Changes to a library package are **immediately reflected** in the apps without
@@ -130,10 +137,13 @@ requiring a publish step — just hot reload or restart.
 
 ```
 adaptive_explorer  ──► flutter_adaptive_cards_fs
+                   ──► flutter_adaptive_media_fs
                    ──► flutter_adaptive_template_fs
 widgetbook         ──► flutter_adaptive_cards_fs
                    ──► flutter_adaptive_charts_fs
+                   ──► flutter_adaptive_media_fs
 flutter_adaptive_charts_fs   ──► flutter_adaptive_cards_fs
+flutter_adaptive_media_fs    ──► flutter_adaptive_cards_fs, chewie, video_player
 flutter_adaptive_cards_host_fs ──► flutter_adaptive_cards_fs, http
 ```
 
@@ -160,6 +170,13 @@ flutter_adaptive_cards_host_fs ──► flutter_adaptive_cards_fs, http
   - `overlayExtensions: CardChartsRegistry.overlayExtensions` — register chart overlay merge/patch hooks
 - **Do not** add chart classes, chart data structures, or chart-specific overlay fields to the core package. Use `ElementOverlayExtension` + `patchExtensionOverlay` in this package instead.
 - Docs: [`docs/optional-packages-and-extensions.md`](../../../docs/optional-packages-and-extensions.md)
+
+### `packages/flutter_adaptive_media_fs` — Media Playback Extension
+
+- **Published to pub.dev**
+- **Optional extension** that plays the `Media` element inside the card; isolates `chewie` and `video_player`, which bring native plugins.
+- Hosts opt in with `CardTypeRegistry(addedElements: CardMediaRegistry.additionalMediaElements)`. There is no overlay extension.
+- Without it, the core `Media` element shows the poster and opens the source url. Keep the core free of video dependencies.
 
 ### `packages/flutter_adaptive_template_fs` — Template Package
 
@@ -216,12 +233,12 @@ fvm flutter analyze
 
 ## Changelog Updates
 
-Whenever you make changes to a package or app:
+The changelogs that matter most are those of the published packages, because pub.dev shows them to consumers. When you change a package or app:
 
-1. **Always** document changes under the `## [Unreleased]` section at the top of that package's `CHANGELOG.md` (and in `adaptive_explorer` / `widgetbook` changelogs when those apps change) — per the root `CLAUDE.md` changelog rule.
+1. Document changes that consumers would notice (behavior, public API, dependencies, SDK requirements) under the `## [Unreleased]` section at the top of that package's `CHANGELOG.md` (and in `adaptive_explorer` / `widgetbook` changelogs when those apps change) — per the root `CLAUDE.md` changelog rule. Skip tests, goldens, lint, and README edits. When a later change in the same release backs out or modifies an earlier one, edit the earlier bullet instead of adding another.
 2. During a development cycle, keep appending to the single `## [Unreleased]` section; do not add a second heading. At release time it is promoted to `## [<version>]` (see **`adaptive-cards-release-engineer`** §3.1).
 
-After a release is published to pub.dev, follow the **`adaptive-cards-release-engineer`** skill §6: minor version bump across all `pubspec.yaml` files, new `## [<version>]` sections in all **six** changelogs, and `flutter_adaptive_cards_fs: ^<version>` in `flutter_adaptive_charts_fs` and `flutter_adaptive_cards_host_fs`.
+After a release is published to pub.dev, follow the **`adaptive-cards-release-engineer`** skill §6: minor version bump across all `pubspec.yaml` files, new `## [<version>]` sections in all **seven** changelogs, and `flutter_adaptive_cards_fs: ^<version>` in `flutter_adaptive_charts_fs`, `flutter_adaptive_media_fs`, and `flutter_adaptive_cards_host_fs`.
 
 ---
 

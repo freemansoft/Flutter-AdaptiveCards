@@ -6,6 +6,7 @@
 - Migrate to `package:material_ui`.
 - Upgrade `file_picker` to 13.6.3; open template and data files with `FilePicker.pickFile`.
 - Replace `json_editor_flutter` 1.4.2 with `json_studio` 0.2.3 for the Template, Data, and Merged editors. `json_editor_flutter` targets Dart 2.17 and its `const Row` widgets no longer compile on Flutter 3.50. `json_studio` builds on SDK Material, so the editor sits inside `MaterialUiCompatibilityBridge`.
+- Register `flutter_adaptive_media_fs` for the preview pane, so `Media` elements still play inline.
 
 ## [0.17.0]
 

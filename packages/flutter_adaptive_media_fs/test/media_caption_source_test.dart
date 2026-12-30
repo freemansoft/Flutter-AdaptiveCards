@@ -1,4 +1,4 @@
-import 'package:flutter_adaptive_cards_fs/src/utils/media_caption_source.dart';
+import 'package:flutter_adaptive_media_fs/src/media_caption_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

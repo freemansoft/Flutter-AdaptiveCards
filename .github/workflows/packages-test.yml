@@ -68,8 +68,9 @@ jobs:
 
       # Coverage passes (non-golden, with coverage). --exclude-tags=golden means the
       # measured number matches local `fvm flutter test --coverage
-      # --exclude-tags=golden`, so CI and local never diverge. adaptive_cards_host and
-      # adaptive_templating have no golden tests, so this is also their full test run.
+      # --exclude-tags=golden`, so CI and local never diverge. adaptive_media,
+      # adaptive_cards_host, and adaptive_templating have no golden tests, so this is
+      # also their full test run.
       # Together with the golden passes above, every test runs exactly once.
       - name: Coverage pass - adaptive_cards
         run: flutter test -r failures-only --coverage --exclude-tags=golden
@@ -78,6 +79,10 @@ jobs:
       - name: Coverage pass - adaptive_charts
         run: flutter test -r failures-only --coverage --exclude-tags=golden
         working-directory: ./packages/flutter_adaptive_charts_fs
+
+      - name: Coverage pass - adaptive_media
+        run: flutter test -r failures-only --coverage --exclude-tags=golden
+        working-directory: ./packages/flutter_adaptive_media_fs
 
       - name: Coverage pass - adaptive_cards_host
         run: flutter test -r failures-only --coverage --exclude-tags=golden
