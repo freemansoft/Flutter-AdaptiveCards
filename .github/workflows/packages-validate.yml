@@ -2,7 +2,8 @@
 # and the root front door:
 #   - markdown-format: `check:md` covers docs/**, packages/**, and root *.md.
 #   - pana: the five published packages meet their pub.dev score floors.
-#   - dart-format: Dart sources under packages/ and tool/ are dart format-clean.
+#   - dart-format-analyze: Dart sources under packages/ and tool/ are dart
+#     format-clean and pass `flutter analyze`.
 #
 # The two Adaptive Chat demo apps are deliberately out of scope here and are
 # covered end to end by chat-apps.yml. Tests for the published packages live in
@@ -66,8 +67,8 @@ jobs:
       - name: Pub-score gate (report-only)
         run: dart run tool/pana/check_pana.dart --report-only
 
-  dart-format:
-    name: Dart format
+  dart-format-analyze:
+    name: Dart format and analyze
     runs-on: ubuntu-24.04
     timeout-minutes: 10
 
@@ -97,3 +98,9 @@ jobs:
       # of its static-analysis section, but report-only and 5-8 minutes slower.
       - name: Check Dart formatting
         run: dart format --output=none --set-exit-if-changed packages/ tool/
+
+      # Fails on info-level lints too, which is the `flutter analyze` default.
+      # Runs even when the formatting check fails, so one never hides the other.
+      - name: Analyze
+        if: ${{ !cancelled() }}
+        run: flutter analyze packages/ tool/
