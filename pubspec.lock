@@ -365,14 +365,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  format:
-    dependency: transitive
-    description:
-      name: format
-      sha256: "8c92b798cd1571526f1a9efe7256035963e8bca66277d7aa2067efd7e5f37f61"
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.1.0"
   glob:
     dependency: transitive
     description:
